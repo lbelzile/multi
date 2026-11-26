@@ -1,18 +1,18 @@
 % Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
 \PassOptionsToPackage{unicode}{hyperref}
 \PassOptionsToPackage{hyphens}{url}
 %
 \documentclass[
   ignorenonframetext,
 ]{beamer}
+\newif\ifbibliography
 \usepackage{pgfpages}
 \setbeamertemplate{caption}[numbered]
 \setbeamertemplate{caption label separator}{: }
 \setbeamercolor{caption name}{fg=normal text.fg}
 \beamertemplatenavigationsymbolsempty
-% Prevent slide breaks in the middle of a paragraph
-\widowpenalties 1 10000
-\raggedbottom
+% remove section numbering
 \setbeamertemplate{part page}{
   \centering
   \begin{beamercolorbox}[sep=16pt,center]{part title}
@@ -21,16 +21,19 @@
 }
 \setbeamertemplate{section page}{
   \centering
-  \begin{beamercolorbox}[sep=12pt,center]{part title}
+  \begin{beamercolorbox}[sep=12pt,center]{section title}
     \usebeamerfont{section title}\insertsection\par
   \end{beamercolorbox}
 }
 \setbeamertemplate{subsection page}{
   \centering
-  \begin{beamercolorbox}[sep=8pt,center]{part title}
+  \begin{beamercolorbox}[sep=8pt,center]{subsection title}
     \usebeamerfont{subsection title}\insertsubsection\par
   \end{beamercolorbox}
 }
+% Prevent slide breaks in the middle of a paragraph
+\widowpenalties 1 10000
+\raggedbottom
 \AtBeginPart{
   \frame{\partpage}
 }
@@ -43,25 +46,24 @@
 \AtBeginSubsection{
   \frame{\subsectionpage}
 }
-
-\usepackage{amsmath,amssymb}
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
   \usepackage{textcomp} % provide euro and other symbols
 \else % if luatex or xetex
-  \usepackage{unicode-math}
+  \usepackage{unicode-math} % this also loads fontspec
   \defaultfontfeatures{Scale=MatchLowercase}
   \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
 \fi
 \usepackage{lmodern}
-\usecolortheme{Flip}
+
+\usecolortheme[]{Flip}
 \usefonttheme{serif} % use mainfont rather than sansfont for slide text
-\useinnertheme{Flip}
-\useoutertheme{Flip}
-\ifPDFTeX\else  
-    % xetex/luatex font selection
+\useinnertheme[]{Flip}
+\useoutertheme[]{Flip}
+\ifPDFTeX\else
+  % xetex/luatex font selection
   \setmainfont[]{VisbyCF-Medium}
 \fi
 % Use upquote if available, for straight quotes in verbatim environments
@@ -80,10 +82,6 @@
 }{% if KOMA class
   \KOMAoptions{parskip=half}}
 \makeatother
-\usepackage{xcolor}
-\newif\ifbibliography
-\setlength{\emergencystretch}{3em} % prevent overfull lines
-\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
 
 \usepackage{color}
 \usepackage{fancyvrb}
@@ -103,7 +101,7 @@
 \newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
 \newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
 \newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
-\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
 \newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
 \newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
 \newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
@@ -113,7 +111,7 @@
 \newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
 \newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
 \newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
-\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
 \newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
 \newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
 \newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
@@ -126,8 +124,8 @@
 \newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
 \newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
 
-\providecommand{\tightlist}{%
-  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
 \usepackage{calc} % for calculating minipage widths
 \usepackage{caption}
 % Make caption package work with longtable
@@ -136,23 +134,36 @@
 \makeatother
 \usepackage{graphicx}
 \makeatletter
-\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
-\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
-\makeatother
-% Scale images if necessary, so that they will not overflow the page
-% margins by default, and it is still possible to overwrite the defaults
-% using explicit options in \includegraphics[width, height, ...]{}
-\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
 % Set default figure placement to htbp
-\makeatletter
 \def\fps@figure{htbp}
 \makeatother
 
+
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
 \usepackage{tabu}
-\makeatletter
-\makeatother
-\makeatletter
-\makeatother
+\renewcommand{\boldsymbol}[1]{\symbfit{#1}}
 \makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \AtBeginDocument{%
@@ -189,51 +200,47 @@
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \makeatother
 \makeatletter
+\makeatother
+\makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
 \makeatother
-\makeatletter
-\@ifpackageloaded{tcolorbox}{}{\usepackage[skins,breakable]{tcolorbox}}
-\makeatother
-\makeatletter
-\@ifundefined{shadecolor}{\definecolor{shadecolor}{rgb}{.97, .97, .97}}
-\makeatother
-\makeatletter
-\makeatother
-\makeatletter
-\makeatother
-\ifLuaTeX
-  \usepackage{selnolig}  % disable illegal ligatures
-\fi
-\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+
+\usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
-\urlstyle{same} % disable monospaced font for URLs
+\urlstyle{same}
 \hypersetup{
   pdftitle={Réduction de la dimension},
   pdfauthor={Léo Belzile},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
-\title{Réduction de la dimension}
-\subtitle{Analyse multidimensionnelle appliquée}
+
+\title{\texorpdfstring{Réduction de la
+dimension}{Réduction de la dimension}}
+\subtitle{\texorpdfstring{Analyse multidimensionnelle
+appliquée}{Analyse multidimensionnelle appliquée}}
 \author{Léo Belzile}
 \date{}
 \institute{HEC Montréal}
 
 \begin{document}
 \frame{\titlepage}
-\ifdefined\Shaded\renewenvironment{Shaded}{\begin{tcolorbox}[frame hidden, enhanced, sharp corners, borderline west={3pt}{0pt}{shadecolor}, interior hidden, breakable, boxrule=0pt]}{\end{tcolorbox}}\fi
+
 
 \begin{frame}{Réduction de la dimension}
-\protect\hypertarget{ruxe9duction-de-la-dimension}{}
+\protect\phantomsection\label{ruxe9duction-de-la-dimension}
 On dispose de \(p\) variables explicatives \(X_1, \ldots, X_p\).
 
 Comment réduire ce nombre de variables en conservant le plus
 d'information possible?
+
+Comment mieux détecter les regroupements d'observations en dimension
+plus faible?
 \end{frame}
 
 \begin{frame}{Analyse en composantes principales}
-\protect\hypertarget{analyse-en-composantes-principales}{}
+\protect\phantomsection\label{analyse-en-composantes-principales}
 \begin{itemize}
 \tightlist
 \item
@@ -244,7 +251,7 @@ d'information possible?
 \end{frame}
 
 \begin{frame}{Analyse factorielle exploratoire}
-\protect\hypertarget{analyse-factorielle-exploratoire}{}
+\protect\phantomsection\label{analyse-factorielle-exploratoire}
 Utilisé principalement pour les questionnaires
 
 \begin{itemize}
@@ -252,12 +259,15 @@ Utilisé principalement pour les questionnaires
 \item
   Trouver automatiquement des regroupements de variables
 \item
-  Créer des variables résumées (moyenne de variables)
+  Créer des variables résumées (moyenne de variables) \textless!-- \#
+  Imbriquement de voisinage stochastique
 \end{itemize}
+
+--\textgreater{}
 \end{frame}
 
 \begin{frame}{Coefficient de corrélation linéaire}
-\protect\hypertarget{coefficient-de-corruxe9lation-linuxe9aire}{}
+\protect\phantomsection\label{coefficient-de-corruxe9lation-linuxe9aire}
 \begin{itemize}
 \tightlist
 \item
@@ -271,20 +281,20 @@ Utilisé principalement pour les questionnaires
 \end{frame}
 
 \begin{frame}{Datasaurus}
-\protect\hypertarget{datasaurus}{}
-\begin{figure}
+\protect\phantomsection\label{datasaurus}
+\begin{figure}[H]
 
-{\centering \includegraphics{figures/DataSaurusDozen.pdf}
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{figures/DataSaurusDozen.pdf}}
 
 }
 
 \caption{Datasaurus (jeux de données avec la même corrélation)}
 
-\end{figure}
+\end{figure}%
 \end{frame}
 
 \begin{frame}{Exemple}
-\protect\hypertarget{exemple}{}
+\protect\phantomsection\label{exemple}
 \begin{itemize}
 \tightlist
 \item
@@ -300,7 +310,7 @@ Pour vous, à quel point est-ce important
 \begin{minipage}{\textwidth}
 
 \begin{columns}[T]
-\begin{column}{0.45\textwidth}
+\begin{column}{0.45\linewidth}
 \begin{enumerate}
 \tightlist
 \item
@@ -319,7 +329,7 @@ Pour vous, à quel point est-ce important
 \end{enumerate}
 \end{column}
 
-\begin{column}{0.45\textwidth}
+\begin{column}{0.45\linewidth}
 \begin{enumerate}
 \setcounter{enumi}{6}
 \tightlist
@@ -344,7 +354,7 @@ Pour vous, à quel point est-ce important
 \end{frame}
 
 \begin{frame}{Objectif des composantes principales}
-\protect\hypertarget{objectif-des-composantes-principales}{}
+\protect\phantomsection\label{objectif-des-composantes-principales}
 Typiquement utilisé à des fins
 
 \begin{itemize}
@@ -359,7 +369,7 @@ Réduire la dimension en préservant le plus de variabilité possible.
 \end{frame}
 
 \begin{frame}{Composantes principales:}
-\protect\hypertarget{composantes-principales}{}
+\protect\phantomsection\label{composantes-principales}
 \begin{itemize}
 \tightlist
 \item
@@ -372,12 +382,12 @@ Réduire la dimension en préservant le plus de variabilité possible.
 
 \begin{align*}
 C_j &= \underset{\text{somme de poids fois variables explicatives}}{w_{j1} X_1 + w_{j2} X_2 + \cdots + w_{jp} X_p}, \qquad (j=1, \ldots, p),\\
-1 &= \underset{\text{poids standardisés}}{w_{j1}^2 + \cdots + w_{jp}^2}
+1 &= \underset{\text{contrainte de standardisation des poids}}{w_{j1}^2 + \cdots + w_{jp}^2}
 \end{align*}
 \end{frame}
 
 \begin{frame}[fragile]{Maximiser la variabilité}
-\protect\hypertarget{maximiser-la-variabilituxe9}{}
+\protect\phantomsection\label{maximiser-la-variabilituxe9}
 \begin{align*}
 \mathsf{Va}(C_1) \geq \cdots \geq \mathsf{Va}(C_p)
 \end{align*} et \(\mathsf{Cor}(C_i, C_j)=0\) pour \(i \neq j\).
@@ -392,11 +402,13 @@ C_j &= \underset{\text{somme de poids fois variables explicatives}}{w_{j1} X_1 +
   décroissante.
 \end{itemize}
 
-\hypertarget{tbl-eigenvalues}{}
 \begin{table}
-\caption{\label{tbl-eigenvalues}Variance des premières composantes principales }\tabularnewline
 
-\centering
+\caption{\label{tbl-eigenvalues}Variance des premières composantes
+principales}
+
+\centering{
+
 \begin{tabular}[t]{cccccccc}
 \toprule
 C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8\\
@@ -404,11 +416,14 @@ C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8\\
 2.43 & 2.00 & 1.94 & 1.30 & 0.74 & 0.69 & 0.57 & 0.54\\
 \bottomrule
 \end{tabular}
-\end{table}
+
+}
+
+\end{table}%
 \end{frame}
 
 \begin{frame}{Calcul des composantes principales}
-\protect\hypertarget{calcul-des-composantes-principales}{}
+\protect\phantomsection\label{calcul-des-composantes-principales}
 On calcule la matrice de covariance (ou de corrélation) et on effectue
 une décomposition en valeurs propres/vecteurs propres.
 
@@ -420,12 +435,13 @@ une décomposition en valeurs propres/vecteurs propres.
   Les vecteurs propres donnent la matrice de changement de base pour
   obtenir les composantes principales.
 \item
-  Les vecteurs propres (et donc les composantes) sont orthogonales
+  Les vecteurs propres (et donc les composantes) sont orthogonales, et
+  leur signe est arbitraire.
 \end{itemize}
 \end{frame}
 
 \begin{frame}[fragile]{Calcul dans \textbf{R}}
-\protect\hypertarget{calcul-dans-r}{}
+\protect\phantomsection\label{calcul-dans-r}
 \begin{Shaded}
 \begin{Highlighting}[]
 \NormalTok{mat\_cor }\OtherTok{\textless{}{-}} \FunctionTok{cor}\NormalTok{(factor)}
@@ -441,7 +457,7 @@ une décomposition en valeurs propres/vecteurs propres.
 \end{frame}
 
 \begin{frame}{Covariance ou corrélation?}
-\protect\hypertarget{covariance-ou-corruxe9lation}{}
+\protect\phantomsection\label{covariance-ou-corruxe9lation}
 La matrice de corrélation est la matrice de covariance des données
 \textbf{standardisées} (variance unitaire)
 
@@ -459,21 +475,23 @@ La matrice de corrélation est la matrice de covariance des données
 \end{frame}
 
 \begin{frame}{Rotation et système de coordonnées}
-\protect\hypertarget{rotation-et-systuxe8me-de-coordonnuxe9es}{}
+\protect\phantomsection\label{rotation-et-systuxe8me-de-coordonnuxe9es}
 \begin{figure}
 
-{\centering \includegraphics[width=0.9\textwidth,height=\textheight]{MATH60602-diapos10_files/figure-beamer/fig-acprotation-1.pdf}
+\centering{
+
+\includegraphics[width=0.9\linewidth,height=\textheight,keepaspectratio]{MATH60602-diapos10_files/figure-beamer/fig-acprotation-1.pdf}
 
 }
 
 \caption{\label{fig-acprotation}Nuage de points avant (gauche) et après
 (droite) analyse en composantes principales.}
 
-\end{figure}
+\end{figure}%
 \end{frame}
 
 \begin{frame}[fragile]{Implémentation en \textbf{R}}
-\protect\hypertarget{impluxe9mentation-en-r}{}
+\protect\phantomsection\label{impluxe9mentation-en-r}
 \begin{Shaded}
 \begin{Highlighting}[]
 \CommentTok{\# Analyse en composantes principales}
@@ -485,14 +503,12 @@ La matrice de corrélation est la matrice de covariance des données
 \end{frame}
 
 \begin{frame}{Matrice de chargements}
-\protect\hypertarget{matrice-de-chargements}{}
+\protect\phantomsection\label{matrice-de-chargements}
 \footnotesize
 
-\begin{table}
-\centering
-\begin{tabular}{lllllllll}
+\begin{longtable*}[t]{lllllllll}
 \toprule
-  & C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8\\
+ & C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8\\
 \midrule
 x1 & 0.21 &  &  & 0.65 & 0.27 & 0.41 & 0.45 & \\
 x2 &  &  & -0.53 &  &  & 0.24 & -0.3 & 0.41\\
@@ -509,31 +525,32 @@ x10 & -0.27 &  & -0.45 &  &  &  & 0.44 & -0.56\\
 x11 & -0.31 & -0.34 & 0.35 &  &  &  &  & \\
 x12 & -0.33 & 0.36 &  &  &  & 0.63 & -0.31 & -0.28\\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{longtable*}
 
 \footnotesize
 
 Tableau des poids \(\mathbf{W}\). Les poids inférieurs à 0.2 en valeur
-absolue sont omis.
+absolue ne sont pas imprimés.
 \end{frame}
 
 \begin{frame}{Bigramme}
-\protect\hypertarget{bigramme}{}
+\protect\phantomsection\label{bigramme}
 \begin{figure}
 
-{\centering \includegraphics[width=0.7\textwidth,height=\textheight]{MATH60602-diapos10_files/figure-beamer/fig-bigramme-1.pdf}
+\centering{
+
+\includegraphics[width=0.7\linewidth,height=\textheight,keepaspectratio]{MATH60602-diapos10_files/figure-beamer/fig-bigramme-1.pdf}
 
 }
 
 \caption{\label{fig-bigramme}Bigramme (représentation sur les deux
 premières composantes principales)}
 
-\end{figure}
+\end{figure}%
 \end{frame}
 
 \begin{frame}{Interprétation du bigramme}
-\protect\hypertarget{interpruxe9tation-du-bigramme}{}
+\protect\phantomsection\label{interpruxe9tation-du-bigramme}
 \begin{itemize}
 \tightlist
 \item
@@ -551,7 +568,7 @@ premières composantes principales)}
 \end{frame}
 
 \begin{frame}[fragile]{Choix du nombre de composantes}
-\protect\hypertarget{choix-du-nombre-de-composantes}{}
+\protect\phantomsection\label{choix-du-nombre-de-composantes}
 L'objectif est de réduire la dimension, on ne conserve qu'une poignée de
 composantes.
 
@@ -573,21 +590,23 @@ composantes.
 \end{frame}
 
 \begin{frame}{Diagramme d'éboulis}
-\protect\hypertarget{diagramme-duxe9boulis}{}
+\protect\phantomsection\label{diagramme-duxe9boulis}
 \begin{figure}
 
-{\centering \includegraphics[width=0.7\textwidth,height=\textheight]{MATH60602-diapos10_files/figure-beamer/fig-screeplot-1.pdf}
+\centering{
+
+\includegraphics[width=0.9\linewidth,height=\textheight,keepaspectratio]{MATH60602-diapos10_files/figure-beamer/fig-screeplot-1.pdf}
 
 }
 
 \caption{\label{fig-screeplot}Diagramme d'éboulis (gauche) et variance
 cumulative (droite).}
 
-\end{figure}
+\end{figure}%
 \end{frame}
 
 \begin{frame}{Pourcentage de variance exprimée}
-\protect\hypertarget{pourcentage-de-variance-exprimuxe9e}{}
+\protect\phantomsection\label{pourcentage-de-variance-exprimuxe9e}
 La variance totale des composantes principales est identique à celle des
 variables originales:
 \[\mathsf{Va}(C_1) + \cdots + \mathsf{Va}(C_p) = \mathsf{Va}(X_1) + \cdots + \mathsf{Va}(X_p)\]
@@ -601,7 +620,7 @@ variables originales:
 \end{frame}
 
 \begin{frame}{Inconvénients des composantes principales}
-\protect\hypertarget{inconvuxe9nients-des-composantes-principales}{}
+\protect\phantomsection\label{inconvuxe9nients-des-composantes-principales}
 \begin{itemize}
 \tightlist
 \item
@@ -626,7 +645,7 @@ variables originales:
 \end{frame}
 
 \begin{frame}{Motivation pour l'analyse factorielle}
-\protect\hypertarget{motivation-pour-lanalyse-factorielle}{}
+\protect\phantomsection\label{motivation-pour-lanalyse-factorielle}
 \begin{itemize}
 \tightlist
 \item
@@ -643,18 +662,20 @@ variables sont très corrélées entre elles.
 \begin{frame}
 \begin{figure}
 
-{\centering \includegraphics[width=0.8\textwidth,height=\textheight]{MATH60602-diapos10_files/figure-beamer/fig-correlogram-1.pdf}
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{MATH60602-diapos10_files/figure-beamer/fig-correlogram-1.pdf}
 
 }
 
 \caption{\label{fig-correlogram}Corrélogramme des items du
 questionnaire}
 
-\end{figure}
+\end{figure}%
 \end{frame}
 
 \begin{frame}{Analyse factorielle exploratoire}
-\protect\hypertarget{analyse-factorielle-exploratoire-1}{}
+\protect\phantomsection\label{analyse-factorielle-exploratoire-1}
 On possède \(n\) observations sur \(p\) variables et on s'intéresse à la
 matrice de covariance (corrélation) qui décrit la relation linéaire.
 
@@ -665,8 +686,17 @@ On cherche un modèle plus \textbf{parcimonieux} pour expliquer la
 dépendances.
 \end{frame}
 
+\begin{frame}{Analyse factorielle en pratique}
+\protect\phantomsection\label{analyse-factorielle-en-pratique}
+L'analyse factorielle sert principalement à regrouper des items et des
+questions de sondages, souvent mesurées à l'aide d'échelles de Likert.
+
+Cela permet de poser une question sous plusieurs angles et de regrouper
+les réponses au sein de peu de variables.
+\end{frame}
+
 \begin{frame}{Facteurs}
-\protect\hypertarget{facteurs}{}
+\protect\phantomsection\label{facteurs}
 On suppose qu'il existe \(m < p\) \textbf{facteurs} latents
 \(F_1, \ldots, F_m\) qui suffisent à expliquer les variables
 explicatives
@@ -685,7 +715,7 @@ Les facteurs sont:
 \end{frame}
 
 \begin{frame}{Modèle d'analyse factorielle (corrélation)}
-\protect\hypertarget{moduxe8le-danalyse-factorielle-corruxe9lation}{}
+\protect\phantomsection\label{moduxe8le-danalyse-factorielle-corruxe9lation}
 Soit \(X_1, \ldots, X_p\) des variables explicatives
 \emph{standardisées} (moyenne nulle, variance unitaire).
 
@@ -698,7 +728,7 @@ de moyenne nulle.
 \end{frame}
 
 \begin{frame}{Chargements}
-\protect\hypertarget{chargements}{}
+\protect\phantomsection\label{chargements}
 \begin{align*}
 X_j = \underset{\text{combinaison linéaire pondérée des facteurs}}{\gamma_{j1}F_1 + \cdots + \gamma_{jm}F_m} + \underset{\text{aléa}}{\varepsilon_j}, \qquad j=1, \ldots, p.
 \end{align*}
@@ -713,47 +743,49 @@ La proportion de la variance de \(X_i\) expliquée par les facteurs est
 \end{frame}
 
 \begin{frame}{Exemple d'estimation des chargements}
-\protect\hypertarget{exemple-destimation-des-chargements}{}
-\hypertarget{tbl-factocp}{}
-\begin{table}
-\caption{\label{tbl-factocp}Estimés des chargements (pourcentage). }\tabularnewline
+\protect\phantomsection\label{exemple-destimation-des-chargements}
+{
 
-\centering
-\begin{tabular}{lrrrr}
-\toprule
-  & F1 & F2 & F3 & F4\\
-\midrule
-x1 &  &  &  & 81\\
-x2 &  &  & -79 & \\
-x3 & 79 &  &  & \\
-x4 &  & 82 &  & \\
-x5 &  &  &  & 83\\
-\addlinespace
-x6 & 66 &  &  & \\
-x7 &  &  & -83 & \\
-x8 &  & 85 &  & \\
-x9 & 75 &  &  & \\
-x10 &  &  & -79 & \\
-\addlinespace
-x11 &  & 82 &  & \\
-x12 & 73 &  &  & \\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{longtable}[]{@{}lrrrr@{}}
 
-:::
+\caption{\label{tbl-factocp}Estimés des chargements (pourcentage).}
+
+\tabularnewline
+
+\toprule\noalign{}
+& F1 & F2 & F3 & F4 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+x1 & & & & 81 \\
+x2 & & & -79 & \\
+x3 & 79 & & & \\
+x4 & & -82 & & \\
+x5 & & & & 83 \\
+x6 & 66 & & & \\
+x7 & & & -83 & \\
+x8 & & -85 & & \\
+x9 & 75 & & & \\
+x10 & & & -79 & \\
+x11 & & -82 & & \\
+x12 & 73 & & & \\
+
+\end{longtable}
+
+}
 \end{frame}
 
 \begin{frame}{Analyse factorielle en pratique}
-\protect\hypertarget{analyse-factorielle-en-pratique}{}
-La corrélation entre les variables explicatives découlera de celle avec
-les facteurs
+\protect\phantomsection\label{analyse-factorielle-en-pratique-1}
+La corrélation entre les variables explicatives sera capturée par les
+poids conjoints aux mêmes facteurs.
 
 Le modèle factorielle donne une approximation de la corrélation.
 \end{frame}
 
 \begin{frame}{Combien d'observations pour l'estimation?}
-\protect\hypertarget{combien-dobservations-pour-lestimation}{}
+\protect\phantomsection\label{combien-dobservations-pour-lestimation}
 Il faut un échantillon de taille conséquente.
 
 \begin{itemize}
@@ -768,7 +800,7 @@ Essentiellement des règles du pouce.
 \end{frame}
 
 \begin{frame}{Invariance aux rotations orthogonales}
-\protect\hypertarget{invariance-aux-rotations-orthogonales}{}
+\protect\phantomsection\label{invariance-aux-rotations-orthogonales}
 On transforme la solution pour garantir une solution
 \textbf{interprétable} puisque cette dernière n'est pas unique.
 
@@ -784,18 +816,14 @@ On transforme la solution pour garantir une solution
 \end{frame}
 
 \begin{frame}{Chargements après rotation varimax}
-\protect\hypertarget{chargements-apruxe8s-rotation-varimax}{}
-\begin{figure}
-
-{\centering \includegraphics[width=0.7\textwidth,height=\textheight]{MATH60602-diapos10_files/figure-beamer/unnamed-chunk-11-1.pdf}
-
-}
-
-\end{figure}
+\protect\phantomsection\label{chargements-apruxe8s-rotation-varimax}
+\begin{center}
+\includegraphics[width=0.7\linewidth,height=\textheight,keepaspectratio]{MATH60602-diapos10_files/figure-beamer/unnamed-chunk-2-1.pdf}
+\end{center}
 \end{frame}
 
 \begin{frame}[fragile]{Estimation avec composantes principales}
-\protect\hypertarget{estimation-avec-composantes-principales}{}
+\protect\phantomsection\label{estimation-avec-composantes-principales}
 Garder \(m\) vecteurs propres et valeurs propres, puis effectuer une
 rotation (varimax)
 
@@ -821,7 +849,7 @@ rotation (varimax)
 \end{frame}
 
 \begin{frame}{Estimation par maximum de vraisemblance}
-\protect\hypertarget{estimation-par-maximum-de-vraisemblance}{}
+\protect\phantomsection\label{estimation-par-maximum-de-vraisemblance}
 \begin{itemize}
 \tightlist
 \item
@@ -832,11 +860,11 @@ rotation (varimax)
   \begin{itemize}
   \tightlist
   \item
-    les problèmes de convergence sont fréquents
+    les problèmes de convergence sont fréquents et
   \item
-    variances estimées parfois négatives!
+    les variances estimées sont parfois négatives!
   \item
-    appelés cas de \textbf{(quasi)-Heywood}.
+    quand cela survient, on parle de cas de \textbf{(quasi)-Heywood}.
   \end{itemize}
 \item
   Méthodes de sélection plus informatives
@@ -844,15 +872,15 @@ rotation (varimax)
   \begin{itemize}
   \tightlist
   \item
-    critères d'information
+    critères d'information,
   \item
-    tests d'hypothèse d'adéquation
+    tests d'hypothèse d'adéquation.
   \end{itemize}
 \end{itemize}
 \end{frame}
 
 \begin{frame}{Choix du nombre de facteurs}
-\protect\hypertarget{choix-du-nombre-de-facteurs}{}
+\protect\phantomsection\label{choix-du-nombre-de-facteurs}
 Plus le nombre de facteurs \(m\) est grand, plus la corrélation
 modélisée se rapproche de la corrélation empirique.
 
@@ -860,7 +888,7 @@ Mais plus le nombre de paramètres est grand\ldots{}
 \end{frame}
 
 \begin{frame}{Critères d'information}
-\protect\hypertarget{crituxe8res-dinformation}{}
+\protect\phantomsection\label{crituxe8res-dinformation}
 Valable uniquement pour les modèles ajustés par \textbf{maximum de
 vraisemblance}
 
@@ -880,7 +908,7 @@ vraisemblance}
 \end{frame}
 
 \begin{frame}[fragile]{Choix du nombre de critères}
-\protect\hypertarget{choix-du-nombre-de-crituxe8res}{}
+\protect\phantomsection\label{choix-du-nombre-de-crituxe8res}
 \begin{Shaded}
 \begin{Highlighting}[]
 \FunctionTok{library}\NormalTok{(hecmulti)}
@@ -893,29 +921,35 @@ vraisemblance}
 \end{frame}
 
 \begin{frame}{Tableau résumé pour nombre de critères}
-\protect\hypertarget{tableau-ruxe9sumuxe9-pour-nombre-de-crituxe8res}{}
-\hypertarget{tbl-emvcrit}{}
-\begin{table}
-\caption{\label{tbl-emvcrit}Qualité de l'ajustement de modèles d'analyse factorielle (maximum de
-vraisemblance). }\tabularnewline
+\protect\phantomsection\label{tableau-ruxe9sumuxe9-pour-nombre-de-crituxe8res}
+{
 
-\centering
-\begin{tabular}{rrrlrr}
-\toprule
-k & AIC & BIC & valeur-p & npar & heywood\\
-\midrule
-1 & 2267.14 & 2346.30 & < 2e-16 & 24 & 0\\
-2 & 2137.87 & 2253.31 & < 2e-16 & 35 & 0\\
-3 & 2017.19 & 2165.61 & 0.09604 & 45 & 0\\
-4 & 2002.56 & 2180.67 & 0.97262 & 54 & 1\\
-5 & 2012.70 & 2217.19 & 0.97445 & 62 & 1\\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{longtable}[]{@{}rrrlrl@{}}
+
+\caption{\label{tbl-emvcrit}Qualité de l'ajustement de modèles d'analyse
+factorielle (maximum de vraisemblance).}
+
+\tabularnewline
+
+\toprule\noalign{}
+k & AIC & BIC & valeur-p & npar & heywood \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 2267.14 & 2346.30 & \textless2e-16 & 24 & non \\
+2 & 2137.87 & 2253.31 & \textless2e-16 & 35 & non \\
+3 & 2017.19 & 2165.61 & 0.1251 & 45 & non \\
+4 & 2002.56 & 2180.67 & 0.9787 & 54 & oui \\
+5 & 2012.70 & 2217.19 & 0.9794 & 62 & oui \\
+
+\end{longtable}
+
+}
 \end{frame}
 
 \begin{frame}{Résumé}
-\protect\hypertarget{ruxe9sumuxe9}{}
+\protect\phantomsection\label{ruxe9sumuxe9}
 Le tableau inclut
 
 \begin{itemize}
@@ -932,7 +966,7 @@ Le tableau inclut
 \end{frame}
 
 \begin{frame}[fragile]{Ajustement}
-\protect\hypertarget{ajustement}{}
+\protect\phantomsection\label{ajustement}
 Les critères d'information suggèrent \(m=4\) facteurs (\(\mathsf{AIC}\))
 ou \(m=3\) (\(\mathsf{BIC}\))
 
@@ -949,7 +983,7 @@ ou \(m=3\) (\(\mathsf{BIC}\))
 \CommentTok{\# Ajuster le modèle factoriel}
 \CommentTok{\# par maximum de vraisemblance}
 \NormalTok{fa3 }\OtherTok{\textless{}{-}} \FunctionTok{factanal}\NormalTok{(}\AttributeTok{x =}\NormalTok{ factor, }
-                \AttributeTok{factors =}\NormalTok{ 3L)}
+                \AttributeTok{factors =} \DecValTok{3}\NormalTok{L)}
 \CommentTok{\# Imprimer les chargements en }
 \CommentTok{\# omettant les valeurs inférieures à 0.3}
 \FunctionTok{print}\NormalTok{(fa3}\SpecialCharTok{$}\NormalTok{loadings, }
@@ -959,37 +993,41 @@ ou \(m=3\) (\(\mathsf{BIC}\))
 \end{frame}
 
 \begin{frame}{Chargements}
-\protect\hypertarget{chargements-1}{}
-\hypertarget{tbl-factanal3}{}
-\begin{table}
-\caption{\label{tbl-factanal3}Estimés des chargements (pourcentage). }\tabularnewline
+\protect\phantomsection\label{chargements-1}
+{
 
-\centering
-\begin{tabular}{lrrr}
-\toprule
-  & F1 & F2 & F3\\
-\midrule
-x1 &  &  & \\
-x2 &  &  & 67\\
-x3 &  & 76 & \\
-x4 & 71 &  & \\
-x5 &  &  & \\
-\addlinespace
-x6 &  & 50 & \\
-x7 &  &  & 75\\
-x8 & 79 &  & \\
-x9 &  & 63 & \\
-x10 &  &  & 67\\
-\addlinespace
-x11 & 72 &  & \\
-x12 &  & 60 & \\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{longtable}[]{@{}lrrr@{}}
+
+\caption{\label{tbl-factanal3}Estimés des chargements (pourcentage).}
+
+\tabularnewline
+
+\toprule\noalign{}
+& F1 & F2 & F3 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+x1 & & & \\
+x2 & & & 67 \\
+x3 & & 76 & \\
+x4 & 71 & & \\
+x5 & & & \\
+x6 & & 50 & \\
+x7 & & & 75 \\
+x8 & 79 & & \\
+x9 & & 63 & \\
+x10 & & & 67 \\
+x11 & 72 & & \\
+x12 & & 60 & \\
+
+\end{longtable}
+
+}
 \end{frame}
 
 \begin{frame}{Interprétation}
-\protect\hypertarget{interpruxe9tation}{}
+\protect\phantomsection\label{interpruxe9tation}
 Chargements de même signe et plus grands que 30\%:
 
 \begin{itemize}
@@ -1016,7 +1054,7 @@ Ces facteurs sont interprétables:
 \end{frame}
 
 \begin{frame}{Solution à quatre facteurs}
-\protect\hypertarget{solution-uxe0-quatre-facteurs}{}
+\protect\phantomsection\label{solution-uxe0-quatre-facteurs}
 Si on ajuste le modèle à quatre facteurs, on obtient
 \(\mathsf{Cor}(X_1, F_4)=0.99\) et \(\mathsf{Cor}(X_5, F_4)=0.37\).
 
@@ -1027,7 +1065,7 @@ Le facteur 4 représenterait le prix. On pourrait directement inclure
 \end{frame}
 
 \begin{frame}[fragile]{Échelles}
-\protect\hypertarget{uxe9chelles}{}
+\protect\phantomsection\label{uxe9chelles}
 \begin{itemize}
 \tightlist
 \item
@@ -1049,7 +1087,7 @@ Le facteur 4 représenterait le prix. On pourrait directement inclure
 \end{frame}
 
 \begin{frame}[fragile]{Cohérence interne et fiabilité}
-\protect\hypertarget{cohuxe9rence-interne-et-fiabilituxe9}{}
+\protect\phantomsection\label{cohuxe9rence-interne-et-fiabilituxe9}
 \begin{itemize}
 \tightlist
 \item
@@ -1073,27 +1111,34 @@ Le facteur 4 représenterait le prix. On pourrait directement inclure
 \end{frame}
 
 \begin{frame}{Alpha de Cronbach}
-\protect\hypertarget{alpha-de-cronbach}{}
-\hypertarget{tbl-alphaCronbach}{}
-\begin{table}
-\caption{\label{tbl-alphaCronbach}Coefficient alpha de Cronbach pour les quatre échelles formées. }\tabularnewline
+\protect\phantomsection\label{alpha-de-cronbach}
+{
 
-\centering
-\begin{tabular}{rrrr}
-\toprule
-service & produit & paiement & prix\\
-\midrule
-0.781 & 0.718 & 0.727 & 0.546\\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{longtable}[]{@{}rrrr@{}}
+
+\caption{\label{tbl-alphaCronbach}Coefficient alpha de Cronbach pour les
+quatre échelles formées.}
+
+\tabularnewline
+
+\toprule\noalign{}
+service & produit & paiement & prix \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0.781 & 0.718 & 0.727 & 0.546 \\
+
+\end{longtable}
+
+}
 
 La quatrième échelle (prix) n'est pas cohérente. On pourrait conserver
 la question \(X_1\) plutôt.
 \end{frame}
 
 \begin{frame}{Récapitulatif (corrélation linéaire)}
-\protect\hypertarget{ruxe9capitulatif-corruxe9lation-linuxe9aire}{}
+\protect\phantomsection\label{ruxe9capitulatif-corruxe9lation-linuxe9aire}
 \begin{itemize}
 \tightlist
 \item
@@ -1112,7 +1157,7 @@ la question \(X_1\) plutôt.
 \end{frame}
 
 \begin{frame}{Récapitulatif (ACP)}
-\protect\hypertarget{ruxe9capitulatif-acp}{}
+\protect\phantomsection\label{ruxe9capitulatif-acp}
 Une analyse en composante principales fait une décomposition en valeurs
 propres/vecteurs propres de la matrice de covariance ou de corrélation.
 
@@ -1129,7 +1174,7 @@ propres/vecteurs propres de la matrice de covariance ou de corrélation.
 \end{frame}
 
 \begin{frame}{Récapitulatif}
-\protect\hypertarget{ruxe9capitulatif}{}
+\protect\phantomsection\label{ruxe9capitulatif}
 \begin{itemize}
 \tightlist
 \item
@@ -1141,7 +1186,7 @@ propres/vecteurs propres de la matrice de covariance ou de corrélation.
 \end{frame}
 
 \begin{frame}{Récapitulatif}
-\protect\hypertarget{ruxe9capitulatif-1}{}
+\protect\phantomsection\label{ruxe9capitulatif-1}
 \begin{itemize}
 \tightlist
 \item
@@ -1157,7 +1202,7 @@ propres/vecteurs propres de la matrice de covariance ou de corrélation.
 \end{frame}
 
 \begin{frame}{Récapitulatif}
-\protect\hypertarget{ruxe9capitulatif-2}{}
+\protect\phantomsection\label{ruxe9capitulatif-2}
 On estime le modèle à l'aide de
 
 \begin{itemize}
@@ -1193,7 +1238,7 @@ Le nombre de facteurs retenu doit donner des regroupements logiques
 \end{frame}
 
 \begin{frame}{Récapitulatif}
-\protect\hypertarget{ruxe9capitulatif-3}{}
+\protect\phantomsection\label{ruxe9capitulatif-3}
 \begin{itemize}
 \tightlist
 \item
@@ -1213,7 +1258,7 @@ Le nombre de facteurs retenu doit donner des regroupements logiques
 \end{frame}
 
 \begin{frame}{Récapitulatif}
-\protect\hypertarget{ruxe9capitulatif-4}{}
+\protect\phantomsection\label{ruxe9capitulatif-4}
 \begin{itemize}
 \tightlist
 \item
@@ -1224,6 +1269,7 @@ Le nombre de facteurs retenu doit donner des regroupements logiques
   supérieur à 0.6, faute de quoi elles sont rejetées.
 \end{itemize}
 \end{frame}
+
 
 
 

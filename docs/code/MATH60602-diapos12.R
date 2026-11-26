@@ -5,7 +5,6 @@
 ## Regroupements basés sur la densité
 # "dbscan"
 
-
 # PRÉTRAITEMENT DES DONNÉES
 # Données de dons
 data(dons, package = "hecmulti")
@@ -17,23 +16,29 @@ data(dons, package = "hecmulti")
 donsmult <- dons |>
   dplyr::filter(ndons > 1L) |>
   dplyr::mutate(
-    mtdons = vdons/ndons, #montant moyen des dons
-    snrefus = nrefus/anciennete*mean(anciennete),
+    mtdons = vdons / ndons, #montant moyen des dons
+    snrefus = nrefus / anciennete * mean(anciennete),
     # refus relatif à l'ancienneté
     mpromesse = dplyr::case_when(
-      npromesse > 0 ~ vpromesse/npromesse,
-      TRUE ~ 0)) |> # montant moyen des promesses
-  dplyr::select(!c(vradiations, # valeurs manquantes
-   # Enlever autres variables pas pertinentes
-                   nindecis,
-                   vdons,
-                   ddonsmax,
-                   ddonsmin,
-                   vdonsmin,
-                   npromesse,
-                   vpromesse,
-                   nrefus,
-                   nradiations)) |>
+      npromesse > 0 ~ vpromesse / npromesse,
+      TRUE ~ 0
+    )
+  ) |> # montant moyen des promesses
+  dplyr::select(
+    !c(
+      vradiations, # valeurs manquantes
+      # Enlever autres variables pas pertinentes
+      nindecis,
+      vdons,
+      ddonsmax,
+      ddonsmin,
+      vdonsmin,
+      npromesse,
+      vpromesse,
+      nrefus,
+      nradiations
+    )
+  ) |>
   dplyr::relocate(mtdons) #mettre comme première colonne
 
 
@@ -55,7 +60,7 @@ dm_std <- attr(donsmult_std, "scaled:scale")
 kmedoide <- list()
 set.seed(60602)
 ngmax <- 10L # nb max de regroupements
-for(k in seq_len(ngmax)){
+for (k in seq_len(ngmax)) {
   # Algorithme quadratique en `sampsize`
   kmedoide[[k]] <- cluster::clara(
     x = donsmult_std, # données
@@ -66,17 +71,20 @@ for(k in seq_len(ngmax)){
     #cluster.only = TRUE, # option pour ne conserver que étiquettes
     rngR = TRUE, # germe aléatoire depuis R
     pamLike = TRUE, # même algorithme que PAM
-    samples = 10) # nombre de répétitions - seule la meilleur segmentation est retournée
+    samples = 10
+  ) # nombre de répétitions - seule la meilleur segmentation est retournée
 }
 # Regarder utilitaires pour une méthode
 # Graphique des silhouettes pour K=4
 plot(factoextra::fviz_silhouette(kmedoide[[4]]))
 # Obtenir les prototypes (les médoïdes sont des observations)
-donsmult[kmedoide[[4]]$i.med,]
+donsmult[kmedoide[[4]]$i.med, ]
 # Taille des regroupements
 kmedoide[[4]]$clusinfo
 # Valeur du critère de la fonction objective
-sapply(kmedoide, function(x){x$objective})
+sapply(kmedoide, function(x) {
+  x$objective
+})
 ##################################################
 #-------------------------------------------------
 # MÉLANGES DE MODÈLES GAUSSIENS
@@ -84,11 +92,13 @@ sapply(kmedoide, function(x){x$objective})
 set.seed(60602)
 # Paquet mclust
 library(mclust)
-mmg <- Mclust(data = donsmult_std,
-       G = 2:20, #nombre de regroupements
-       # Ajouter composante uniforme
-       #  pour bruit (aberrances)
-       initialization = list(noise = TRUE))
+mmg <- Mclust(
+  data = donsmult_std,
+  G = 2:20, #nombre de regroupements
+  # Ajouter composante uniforme
+  #  pour bruit (aberrances)
+  initialization = list(noise = TRUE)
+)
 # Résumé de la segmentation
 summary(mmg)
 # Étiquettes (avec 0 pour bruit)
@@ -107,7 +117,7 @@ mmg$G
 mmg$parameters$pro # probabilité de chaque composante
 
 # moyenne des segments
-mmg$parameters$mean*dm_std + dm_moy
+mmg$parameters$mean * dm_std + dm_moy
 # (un groupe par colonne)
 # ATTENTION: ces paramètres ne correspondent pas
 # nécessairement aux estimés empiriques
@@ -122,7 +132,7 @@ reduc_dim_mmg <- MclustDR(mmg)
 # Diagramme avec réduction de la dimension
 # voir Scrucca (2010) DOI:10.1007/s11222-009-9138-7
 # analogie avec les composantes principales pour la réduction de la dimension
-par(mfrow = c(1,2))
+par(mfrow = c(1, 2))
 # Contour des ellipsoïdes sur projection
 plot(reduc_dim_mmg, what = "contour")
 # Message d'erreur à cause de la composante uniforme
@@ -141,14 +151,14 @@ plot(reduc_dim_mmg, what = "scatterplot")
 # Modèles agglomératifs avec distance d'énergie (fonction caractéristique pondérée)
 # energy::energy.hclust()
 
-
 # Attention, cette opération prend 750MB
 dist_euc <- dist(donsmult_std, method = "euclidean")
 
 # Stockage de la matrice de distance
 reghier_ward <- fastcluster::hclust(
   d = dist_euc,
-  method = "ward.D2")
+  method = "ward.D2"
+)
 # L'algorithme stocke les différentes étapes des regroupements
 # De fusion (- pour no d'observation, + pour regroupements de l'étape)
 
@@ -157,21 +167,25 @@ plot(reghier_ward)
 rect.hclust(reghier_ward, k = 8)
 # R-carré et R-carré semi-partiel - pour Ward
 hecmulti::homogeneite(
-    rhier = reghier_ward,
-    data = donsmult_std,
-    ngroupes = 15L)
+  rhier = reghier_ward,
+  data = donsmult_std,
+  ngroupes = 15L
+)
 # flashClust permet aussi de faire les calculs rapidements
 reghier_simple <- fastcluster::hclust(
   d = dist_euc,
-  method = "single")
+  method = "single"
+)
 head(reghier_simple$merge)
 
 reghier_complet <- fastcluster::hclust(
   d = dist_euc,
-  method = "complete")
+  method = "complete"
+)
 
 reghier_energie <- energy::energy.hclust(
-  dst = dist_euc)
+  dst = dist_euc
+)
 
 # Procédure agglomérative avec
 # liaison simple modifiée (GENIE)
@@ -180,19 +194,22 @@ reghier_energie <- energy::energy.hclust(
 # les petits regroupements sont pénalisés
 # valeur comprise entre 0 et 1 (1=liaison simple)
 library(genieclust)
-reg_genie <- gclust(d = donsmult_std,
-                    gini_threshold = 0.3,
-                    distance = "euclidean")
+reg_genie <- gclust(
+  d = donsmult_std,
+  gini_threshold = 0.3,
+  distance = "euclidean"
+)
 # dendogramme
-plot(as.dendrogram(reg_genie),
-     sub = NA, # sous-titre
-     leaflab = "none", #retirer étiquettes des feuilles
-     xlab = "dissimilarité", # étiquette de l'axe des x
-     ylab = "", # étiquette de l'axe des y
-     horiz = TRUE, # graphique horizontal
-     main = "Dendrogramme", # titre
-     xlim = c(range(tail(reg_genie$height, 100))) # réduire l'arborescence
-     )
+plot(
+  as.dendrogram(reg_genie),
+  sub = NA, # sous-titre
+  leaflab = "none", #retirer étiquettes des feuilles
+  xlab = "dissimilarité", # étiquette de l'axe des x
+  ylab = "", # étiquette de l'axe des y
+  horiz = TRUE, # graphique horizontal
+  main = "Dendrogramme", # titre
+  xlim = c(range(tail(reg_genie$height, 100))) # réduire l'arborescence
+)
 # Conserver 5 regroupements
 # Élagage avec cutree
 genieh_etiquettes <- cutree(reg_genie, k = 5)
@@ -210,30 +227,29 @@ donsmult |>
 # Groupe 4: Donneurs intermédiaires (montants moyens plus élevés, valeurs plus élevées, plus de refus)
 # Groupe 5: donateurs anciens inactifs, nombre de refus très élevé par rapport à G3, faibles promesses, très petits montants moyens
 
-
 # Représenter les groupes avec les composantes principales
 library(ggplot2)
 acp <- princomp(donsmult_std)
 ggplot(
   data = data.frame(
-    pc1 = acp$scores[,1],
-    pc2 = acp$scores[,2],
-    etiquettes = as.factor(genieh_etiquettes)),
-  mapping = aes(x = pc1,
-                y = pc2,
-                col = etiquettes,
-                pointtype = etiquettes)) +
+    pc1 = acp$scores[, 1],
+    pc2 = acp$scores[, 2],
+    etiquettes = as.factor(genieh_etiquettes)
+  ),
+  mapping = aes(x = pc1, y = pc2, col = etiquettes, pointtype = etiquettes)
+) +
   geom_point(alpha = 0.2, size = 0.5) +
-  labs(x = "composante principale 1",
-       y = "composante principale 2",
-       color = "étiquette") +
+  labs(
+    x = "composante principale 1",
+    y = "composante principale 2",
+    color = "étiquette"
+  ) +
   viridis::scale_color_viridis(discrete = TRUE) + # palette de couleur discrète
   theme_minimal() +
   theme(legend.position = "bottom")
 
 # Indice de Rand ajusté
 # Comparer deux partitions des données
-hecmulti::rand(x = genieh_etiquettes,
-               y = mmg$classification)
+hecmulti::rand(x = genieh_etiquettes, y = mmg$classification)
 # Version généralisée avec pénalité
 # flexclust::randIndex

@@ -226,13 +226,13 @@ Une poignée de dons sont très élevés, mais la plupart des montants tourne au
 donsmult <- hecmulti::dons |>
   filter(ndons > 1L) |> #seulement dons multiples
   mutate(mtdons = vdons/ndons, # montant moyen
-         # nombre de dons selon l'anciennete
-         snrefus = nrefus/anciennete*mean(anciennete),
-         mpromesse = case_when(
-           npromesse > 0 ~ vpromesse/npromesse, #montant moyen
+         # nombre de refus selon l'anciennete
+         snrefus = nrefus/anciennete,
+         mpromesse = case_when( #montant moyen
+           npromesse > 0 ~ vpromesse/npromesse, 
            TRUE ~ 0)) |> # zero si aucune promesse
-  select(!c(
-    vradiations, # trop de valeurs manquantes dans vradations
+  select(!c( # retirer les variables suivantes
+    vradiations, # trop de valeurs manquantes
     nindecis, vdons, ddonsmax,
     ddonsmin, vdonsmin, npromesse,
     vpromesse, nrefus, nradiations)) |>
@@ -244,7 +244,7 @@ donsmult <- hecmulti::dons |>
 ```{r}
 #| eval: true
 #| echo: false
-#| out-width: '80%'
+#| out-width: '100%'
 corrplot::corrplot(cor(donsmult))
 ```
 
@@ -275,7 +275,7 @@ La mesure de dissimilarité la plus utilisée en pratique est la distance euclid
 
 La distance entre les vecteurs ligne $\mathbf{X}_i$ et $\mathbf{X}_j$ (deux lignes de la base de données) est
 \begin{align*}
-d(\mathbf{X}_i, \mathbf{X}_j; l_2) = \left\{(X_{i1}-X_{j1})^2 + \cdots + (X_{ip}-X_{jp})^2\right\}^{1/2}.
+d(\mathbf{X}_i, \mathbf{X}_j; l_2) = \left\{(\mathrm{X}_{i1}-\mathrm{X}_{j1})^2 + \cdots + (\mathrm{X}_{ip}-\mathrm{X}_{jp})^2\right\}^{1/2}.
 \end{align*}
 C'est tout simplement la longueur du segment qui relie deux points dans l'espace $p$ dimensionnel. 
 
@@ -287,8 +287,8 @@ C'est tout simplement la longueur du segment qui relie deux points dans l'espace
 knitr::include_graphics("figures/distance.pdf")
 ```
 
-- La distance de Manhattan est la somme des valeurs absolues entre chaque composante, $|X_{i1}-X_{j1}| + \cdots + |X_{ip}-X_{jp}|$.
-- La distance $l_\infty$, soit le maximum des différences entre les coordonnées des vecteurs d'observations $i$ et $j$, $\max_{k=1}^p |X_{ik}-X_{jk}|$
+- La distance de Manhattan est la somme des valeurs absolues entre chaque composante, $|\mathrm{X}_{i1}-\mathrm{X}_{j1}| + \cdots + |\mathrm{X}_{ip}-\mathrm{X}_{jp}|$.
+- La distance $l_\infty$, soit le maximum des différences entre les coordonnées des vecteurs d'observations $i$ et $j$, $\max_{k=1}^p |\mathrm{X}_{ik}-\mathrm{X}_{jk}|$
 
 
 
@@ -316,6 +316,8 @@ d3 <- cluster::daisy(donsmult, metric = "gower")
 \footnotesize 
 
 Les objets de class `dist` ne stockent que la matrice triangulaire inférieure (puisque la distance est symmétrique).
+
+La distance de Minkowski pour $q \geq 1$ est $$d(\mathbf{X}_i, \mathbf{X}_k) = \left(\sum_{k=1}^p |\mathrm{X}_{ik}-\mathrm{X}_{jk}|^q\right)^{1/q}.$$
 
 # Au plus fort la poche
 
@@ -375,7 +377,7 @@ knitr::include_graphics("figures/typologie-vote-france.jpg")
 
 L'analyse de regroupements cherche à créer une division de $n$ observations de $p$ variables en regroupements.
 
-1. méthodes basées sur les centroïdes et les médoïdes ($k$-moyennes, $k$-médoides)
+1. méthodes basées sur les centroïdes et les médoïdes ($K$ moyennes, $K$ médoides)
 2. mélanges de modèles
 3. méthodes basées sur la connectivité (regroupements hiérarchiques agglomératifs et divisifs)
 4. méthodes basées sur la densité (pas couvertes)
@@ -405,6 +407,8 @@ On assigne chaque observation à un de $K$ regroupements, représentés par un p
 
 On cherche à assigner les observations aux groupes de manière à minimiser la distance entre les observations et les prototypes.
 
+
+
 # $K$ moyennes
 
 Probablement la méthode de regroupement la plus populaire en raison de son faible coût (linéaire en $n$ et $p$).
@@ -418,12 +422,26 @@ $$ {#eq-fobjKmoy}
 
 L'allocation optimale de $n$ observations à $K$ groupes est un problème NP complet: on cherchera plutôt une solution approximative au problème d'optimisation.
 
-# Initialisation des $K$-moyennes
+# Somme du carré des distances intra-groupes
+
+La fonction objective de l'@eq-fobjKmoy avec la distance euclidienne représente la somme du carré des distances (SCD) 
+\begin{align*}
+\mathsf{SCD}_K &= \mathsf{SCD}_{1,K} + \cdots + \mathsf{SCD}_{K,K};
+\intertext{où}
+\mathsf{SCD}_{k,K} &= \sum_{i \in G_k}\|\mathbf{X}_i -  \boldsymbol{\mu}_{k}\|^2_2.
+\end{align*}
+C'est la somme des distances euclidiennes au carré entre les observation du groupe $G_k$ et leur barycentre $\boldsymbol{\mu}_k$.
+
+Avec un seul groupe, la distance par rapport à la moyenne est $\mathsf{SCT} = \mathsf{SCD}_{1}$, la somme totale du carré de toutes les distances par rapport au barycentre global.
+
+
+
+# Initialisation des $K$ moyennes
 
 **Initialisation**: on sélectionne préalablement 
 
 - un nombre $K$ de regroupements et 
-- les coordonnées de départ pour les prototypes. 
+- les coordonnées de départ pour les prototypes (d'ordinaire, on prend $K$ observations comme germes). 
 
 
 # Algorithme EM
@@ -431,8 +449,7 @@ L'allocation optimale de $n$ observations à $K$ groupes est un problème NP com
 L'algorithme de type EM itère entre deux étapes:
 
 1. **Assignation** (étape E): calculer la distance entre chaque observation et les prototypes; assigner chaque observation au prototype le plus près.
-2. **Mise à jour** (étape M): calculer les coordonnées optimales des prototypes de chaque groupe
-  (avec la distance Euclidienne, c'est le barycentre des observations du groupe).
+2. **Mise à jour** (étape M): calculer les coordonnées optimales des prototypes de chaque groupe  (avec la distance Euclidienne, c'est le barycentre des observations du groupe, soit le vecteur des moyennes de chaque variable).
 
 
 
@@ -444,7 +461,7 @@ Visionner l'animation [en ligne](https://lbelzile.github.io/math60602/03-regroup
 #| eval: false
 #| echo: false
 #| label: fig-kmoyanimation
-#| fig-cap: "Animation de l'algorithme des $K$-moyennes avec $K=3$ regroupements."
+#| fig-cap: "Animation de l'algorithme des $K$ moyennes avec $K=3$ regroupements."
 # knitr::include_graphics("figures/fig-kmoy-animation.gif")
 ```
 
@@ -465,9 +482,9 @@ Quelques forces ($+$) et faiblesses ($-$) de l'algorithme des $K$ moyennes
 - ($-$) Sensible aux valeurs initiales des prototypes.
 - ($-$) Les prototypes ne correspondent pas à des observations du groupe.
 
-# Performance des $K$-moyennes
+# Performance des $K$ moyennes
 
-Illustration de segmentations problématiques avec $K$-moyennes
+Illustration de segmentations problématiques avec $K$ moyennes
 
 
 ```{r}
@@ -580,7 +597,7 @@ knitr::include_graphics("figures/fig-voronoikmoy.png")
 
 
 
-# Hyperparamètres avec $K$-moyennes
+# Hyperparamètres avec $K$ moyennes
 
 1. le choix de la mesure de distance
 2. les valeurs initiales des prototypes
@@ -591,7 +608,7 @@ knitr::include_graphics("figures/fig-voronoikmoy.png")
 
 Avec la distance euclidienne $l_2$, les prototypes correspondent avec le barycentre (moyenne variable par variable) des observations du regroupement.
 
-Avec la distance de Manhattan $l_1$, les prototypes correspondent avec la médiane variable par variable ($K$-médianes).
+Avec la distance de Manhattan $l_1$, les prototypes correspondent avec la médiane variable par variable ($K$ médianes).
 
 Autrement, optimisation nécessaire dans l'étape $M$ de l'algorithme.
 
@@ -599,7 +616,8 @@ Autrement, optimisation nécessaire dans l'étape $M$ de l'algorithme.
 
 \footnotesize 
 
-- Choisir aléatoirement $K$ observations dans la base de données. 
+- Choisir aléatoirement $K$ observations dans la base de données comme prototypes initiaux.
+- Procéder à l'assignation avec les $K$ moyennes et calculer le critère . 
 - Répéter plusieurs fois
 - Prendre la meilleure segmentation du lot (celle avec la valeur optimale de la fonction objective).
 
@@ -668,7 +686,7 @@ kmoy5$tot.withinss # fonction objective minimal
 kmoy5$centers # barycentres (données standardisées)
 ```
 
-# Algorithme des $K$-moyennes${}^{++}$
+# Algorithme des $K$ moyennes${}^{++}$
 
 Choisir des observations comme valeurs initiales, mais avec échantillonnage préférentiel (points éloignés les uns des autres).
 
@@ -682,7 +700,7 @@ p_i = \min \{d(\mathbf{X}_i, \boldsymbol{\mu}_1; l_2)^2, \ldots, d(\mathbf{X}_i,
 \end{align*}
 2. Choisir le prototype initial $\boldsymbol{\mu}_k$ au hasard parmi les observations avec une probabilité de $p_i/\sum_{j} p_j$ pour l'observation $\mathbf{X}_i$.
 
-#  $K$-moyennes${}^{++}$ dans **R**
+#  $K$ moyennes${}^{++}$ dans **R**
 
 Utiliser le paquet `flexclust` 
 ```{r}
@@ -709,22 +727,10 @@ Plusieurs critères généralement applicables
 - silhouettes (`cluster::silhouette`)
 - statistique d'écart (`cluster::clusGap`)
 
-Critères plus spécifiques aux $K$-moyennes rattachés à la fonction objective
+Critères plus spécifiques aux $K$ moyennes rattachés à la fonction objective
 
 - graphique du $R^2$
 - critère d'information bayésien "BIC"
-
-# Somme du carré des distances intra-groupes
-
-La fonction objective de l'@eq-fobjKmoy avec la distance euclidienne représente la somme du carré des distances (SCD) 
-\begin{align*}
-\mathsf{SCD}_K &= \mathsf{SCD}_{1,K} + \cdots + \mathsf{SCD}_{K,K};
-\intertext{où}
-\mathsf{SCD}_{k,K} &= \sum_{i \in G_k}\|\mathbf{X}_i -  \boldsymbol{\mu}_{k}\|^2_2,
-\end{align*}
-est la somme des distances euclidiennes au carré entre les observation du groupe $G_k$ et leur barycentre $\boldsymbol{\mu}_k$.
-
-Avec un seul groupe, la distance par rapport à la moyenne est $\mathsf{SCT} = \mathsf{SCD}_{1}$, la somme totale du carré de toutes les distances par rapport au barycentre global.
 
 
 
@@ -734,7 +740,7 @@ La valeur optimale de la somme du carré des distances mesure va mécaniquement$
 
 En pratique, cela peut ne pas être le cas si le minimum local est sous-optimal. 
 
-Si la réduction de la somme du carré des distances est négligeable, on pourrait penser que l'ajout d'un groupe supplémentaire.
+Si la réduction de la somme du carré des distances est négligeable, on pourrait penser que l'ajout d'un groupe supplémentaire n'apporte rien.
 
 # Critères $R^2$ et "BIC"
 
@@ -852,7 +858,7 @@ plot(s.pam,
 abline(v = mean(s.pam[,3]))
 ```
 
-# Silhouettes avec segmentation des $K$-moyennes
+# Silhouettes avec segmentation des $K$ moyennes
 
 ```{r}
 #| eval: true
@@ -903,7 +909,7 @@ Vérifiez que la taille des segments n'est pas fortement débalancée.
 #| eval: true
 #| echo: false
 #| label: tbl-kmoy5resume
-#| tbl-cap: "Moyenne des variables explicatives par segment (segmentation avec $K$-moyennes et cinq regroupements)."
+#| tbl-cap: "Moyenne des variables explicatives par segment (segmentation avec $K$ moyennes et cinq regroupements)."
 set.seed(60602)
 kmoy5 <- kmeans(
    x = donsmult_std, # données
@@ -943,6 +949,6 @@ Les regroupements obtenus sont interprétables:
 
 - L'analyse de regroupement (*clustering*) est une méthode d'apprentissage non-supervisée
 - Plusieurs choix de l'analyste (mesure de dissimilarité, algorithme, choix des hyperparamètres) impactent la segmentation et peuvent mener à des résultats très différents avec les mêmes données.
-- L'algorithme des $K$-moyennes est le plus employé et son faible coût permet son utilisation avec des mégadonnées.
+- L'algorithme des $K$ moyennes est le plus employé et son faible coût permet son utilisation avec des mégadonnées.
 
 

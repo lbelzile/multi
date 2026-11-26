@@ -27,6 +27,8 @@ On dispose de $p$ variables explicatives $X_1, \ldots, X_p$.
 
 Comment réduire ce nombre de variables en conservant le plus d'information possible?
 
+Comment mieux détecter les regroupements d'observations en dimension plus faible?
+
 ---
 
 # Analyse en composantes principales
@@ -42,8 +44,11 @@ Utilisé principalement pour les questionnaires
 
 -   Trouver automatiquement des regroupements de variables
 -   Créer des variables résumées (moyenne de variables)
+<!--
+# Imbriquement de voisinage stochastique
 
----
+-->
+
 
 # Coefficient de corrélation linéaire
 
@@ -111,7 +116,7 @@ Réduire la dimension en préservant le plus de variabilité possible.
 
 \begin{align*}
 C_j &= \underset{\text{somme de poids fois variables explicatives}}{w_{j1} X_1 + w_{j2} X_2 + \cdots + w_{jp} X_p}, \qquad (j=1, \ldots, p),\\
-1 &= \underset{\text{poids standardisés}}{w_{j1}^2 + \cdots + w_{jp}^2}
+1 &= \underset{\text{contrainte de standardisation des poids}}{w_{j1}^2 + \cdots + w_{jp}^2}
 \end{align*}
 
 
@@ -155,7 +160,7 @@ une décomposition en valeurs propres/vecteurs propres.
 
 - Les valeurs propres donnent les variances des différentes composantes.
 - Les vecteurs propres donnent la matrice de changement de base pour obtenir les composantes principales.
-- Les vecteurs propres (et donc les composantes) sont orthogonales
+- Les vecteurs propres (et donc les composantes) sont orthogonales, et leur signe est arbitraire.
 
 # Calcul dans **R**
 
@@ -267,7 +272,7 @@ knitr::kable(loadings, booktabs = TRUE, col.names = paste0("C", 1:8)) |>
 
 \footnotesize 
 
-Tableau des poids $\mathbf{W}$. Les poids inférieurs à 0.2 en valeur absolue sont omis.
+Tableau des poids $\mathbf{W}$. Les poids inférieurs à 0.2 en valeur absolue ne sont pas imprimés.
 
 # Bigramme
 
@@ -316,7 +321,9 @@ hecmulti::eboulis(acp)
 #| label: fig-screeplot
 #| eval: true
 #| echo: false
-#| out-width: '70%'
+#| out-width: '90%'
+#| fig-width: 8
+#| fig-height: 4
 #| fig-cap: "Diagramme d'éboulis (gauche) et variance cumulative (droite)."
 hecmulti::eboulis(acp)
 ```
@@ -369,6 +376,11 @@ Avec $np$ données, on cherche à estimer $p$ paramètres de variances et $p(p-1
 
 On cherche un modèle plus **parcimonieux** pour expliquer la dépendances.
 
+# Analyse factorielle en pratique
+
+L'analyse factorielle sert principalement à regrouper des items et des questions de sondages, souvent mesurées à l'aide d'échelles de Likert.
+
+Cela permet de poser une question sous plusieurs angles et de regrouper les réponses au sein de peu de variables.
 
 # Facteurs
 
@@ -429,11 +441,9 @@ knitr::kable(100*chargements,
                 row.names = TRUE)
 ```
 
-:::
-
 # Analyse factorielle en pratique
 
-La corrélation entre les variables explicatives découlera de celle avec les facteurs
+La corrélation entre les variables explicatives sera capturée par les poids conjoints aux mêmes facteurs.
 
 Le modèle factorielle donne une approximation de la corrélation.
 
@@ -531,12 +541,12 @@ facto_cp <- factocp(factor,
 
 - Postulat de normalité des aléas et des facteurs.
 - Nécessite une optimisation numérique délicate: 
-    - les problèmes de convergence sont fréquents
-    - variances estimées parfois négatives!
-    - appelés cas de **(quasi)-Heywood**.
+    - les problèmes de convergence sont fréquents et
+    - les variances estimées sont parfois négatives!
+    - quand cela survient, on parle de cas de **(quasi)-Heywood**.
 - Méthodes de sélection plus informatives
-    - critères d'information
-    - tests d'hypothèse d'adéquation
+    - critères d'information,
+    - tests d'hypothèse d'adéquation.
 
 # Choix du nombre de facteurs
 
@@ -554,7 +564,7 @@ Valable uniquement pour les modèles ajustés par **maximum de vraisemblance**
 \mathsf{BIC}&= -\text{ajustement} + \ln(n)\times\text{nb param}
 \end{align*}
 
-- Plus le critère d'information est petit, meilleur c'est
+- On cherche à minimiser les critères d'information.
 - Le $\mathsf{BIC}$ (critère Bayésien de Schwarz) pénalise davantage que le $\mathsf{AIC}$ (critère d'Akaike).
 
 # Choix du nombre de critères

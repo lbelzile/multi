@@ -1,3 +1,4 @@
+library(dplyr)
 library(cluster)
 library(flexclust)
 library(factoextra)
@@ -17,34 +18,39 @@ data(regroupements1, package = "hecmulti")
 dons |>
   filter(ndons >= 1) |>
   str()
-  summarize_all(.funs = mean, na.rm = TRUE)
+summarize_all(.funs = mean, na.rm = TRUE)
 
 # Segmentation naturelle des donneurs
 # Aucun don / un seul don / dons multiples
 donsmult <- dons |>
   dplyr::filter(ndons > 1L) |>
   dplyr::mutate(
-    mtdons = vdons/ndons,
-    snrefus = nrefus/anciennete*mean(anciennete),
+    mtdons = vdons / ndons,
+    snrefus = nrefus / anciennete * mean(anciennete),
     mpromesse = dplyr::case_when(
-      npromesse > 0 ~ vpromesse/npromesse,
-      TRUE ~ 0)) |>
-  dplyr::select(!c(vradiations, # valeurs manquantes
-            nindecis,
-            vdons,
-            ddonsmax,
-            ddonsmin,
-            vdonsmin,
-            npromesse,
-            vpromesse,
-            nrefus,
-            nradiations)) |>
+      npromesse > 0 ~ vpromesse / npromesse,
+      TRUE ~ 0
+    )
+  ) |>
+  dplyr::select(
+    !c(
+      vradiations, # valeurs manquantes
+      nindecis,
+      vdons,
+      ddonsmax,
+      ddonsmin,
+      vdonsmin,
+      npromesse,
+      vpromesse,
+      nrefus,
+      nradiations
+    )
+  ) |>
   dplyr::relocate(mtdons)
 
 corrplot::corrplot(cor(donsmult))
 # ATTENTION À DÉCLARER LES VARIABLES CATÉGORIELLE
 # (y compris binaires) selon le métrique
-
 
 #-------------------------------------------------
 # STANDARDISATION DES DONNÉES
@@ -58,14 +64,15 @@ dm_std <- attr(donsmult_std, "scaled:scale")
 donsmult_std_rob <- apply(
   donsmult,
   MARGIN = 2,
-  FUN = function(x){(x - median(x))/mad(x)})
+  FUN = function(x) {
+    (x - median(x)) / mad(x)
+  }
+)
 # FUN = function(x){(x - median(x))/range(x)})
 # apply permet d'appliquer une fonction
 # par ligne, colonne ou cellule
 # MARGIN = 2 indique colonne
 # (on centre chaque colonne tour à tour)
-
-
 
 #-------------------------------------------------
 # MESURES DE DISSEMBLANCE ET DE SIMILARITE
@@ -85,37 +92,43 @@ d3 <- cluster::daisy(regroupements1, metric = "gower")
 set.seed(60602)
 kmoy <- list()
 ngmax <- 10L
-for(i in seq_len(ngmax)){
- kmoy[[i]] <- kmeans(donsmult_std,
-                     centers = i, 
-                     #centers: nb de regroupements ou valeurs initiales
-                     nstart = 10)
-                      #nstart: nb de répétitions aléatoires (seule la meilleure solution est retournée)
+for (i in seq_len(ngmax)) {
+  kmoy[[i]] <- kmeans(
+    donsmult_std,
+    centers = i,
+    #centers: nb de regroupements ou valeurs initiales
+    nstart = 10
+  )
+  #nstart: nb de répétitions aléatoires (seule la meilleure solution est retournée)
 }
 
 kmoy5 <- kmoy[[5]]
 kmoy5$size # nombre d'observations par groupe
 kmoy5$withinss # valeur du critère (fonction objective)
-t(t(kmoy5$centers)*dm_std + dm_moy)
+t(t(kmoy5$centers) * dm_std + dm_moy)
 # Déterminer le nombre de groupes avec critères
 
 # Somme carré intra-groupes et somme carré totale
-scd <- sapply(kmoy, function(x){x$tot.withinss})
+scd <- sapply(kmoy, function(x) {
+  x$tot.withinss
+})
 
 # Homogénéité et pourcentage de variance expliquée
 # Graphique du R-carré et du R-carré semi-partiel
 homogene <- hecmulti::homogeneite(scd, which = 1)
 bic_kmoy <- sapply(kmoy, BIC)
-ggplot(data = data.frame(bic = bic_kmoy,
-                         ng = seq_along(kmoy)),
-       mapping = aes(x = ng, y = bic)) +
+ggplot(
+  data = data.frame(bic = bic_kmoy, ng = seq_along(kmoy)),
+  mapping = aes(x = ng, y = bic)
+) +
   geom_line() +
   scale_x_continuous(breaks = seq_along(kmoy)) +
-  labs(x = "nombre de regroupements",
-       y = "",
-       subtitle = "Critère BIC (somme du carré des distances)") +
+  labs(
+    x = "nombre de regroupements",
+    y = "",
+    subtitle = "Critère BIC (somme du carré des distances)"
+  ) +
   theme_classic()
-
 
 
 # Silhouette: objectif, maximiser la silhouette moyenne
@@ -128,16 +141,20 @@ ggplot(data = data.frame(bic = bic_kmoy,
 # aléatoire!
 sub <- sample.int(
   n = nrow(donsmult),
-  size = 1000)
-silhouettes_kmoy <- rep(0, ngmax-1)
+  size = 1000
+)
+silhouettes_kmoy <- rep(0, ngmax - 1)
 dist_sub <- cluster::daisy(
-  x = donsmult_std[sub,],
-  metric = "euclidean")
-for(i in seq_len(ngmax-1L)){
+  x = donsmult_std[sub, ],
+  metric = "euclidean"
+)
+for (i in seq_len(ngmax - 1L)) {
   silhouettes_kmoy[i] <- summary(
     cluster::silhouette(
-      x = kmoy[[i+1]]$cluster[sub],
-      dist = dist_sub))$avg.width
+      x = kmoy[[i + 1]]$cluster[sub],
+      dist = dist_sub
+    )
+  )$avg.width
 }
 # Classement (du plus grand au plus petit)
 order(silhouettes_kmoy, decreasing = TRUE) + 1
@@ -146,21 +163,23 @@ order(silhouettes_kmoy, decreasing = TRUE) + 1
 factoextra::fviz_silhouette(
   cluster::silhouette(
     x = kmoy[[8]]$cluster[sub],
-    dist = dist_sub))
+    dist = dist_sub
+  )
+)
 # Statistique de la brèche
 # ATTENTION aussi intensif en calcul
-gap <- cluster::clusGap(donsmult_std[sub,],
-                        FUN = kmeans,
-                        nstart = 20,
-                        K.max = 10,
-                        B = 60)
+gap <- cluster::clusGap(
+  donsmult_std[sub, ],
+  FUN = kmeans,
+  nstart = 20,
+  K.max = 10,
+  B = 60
+)
 plot(gap)
 # La règle du premier minimum à un écart-type donne 10 groupes
 print(gap)
 # En raison de la très grande taille d'échantillon,
 # k-moyennes avec un grand nombre de groupes est préféré
-
-
 
 # Attention: le résultat des k-moyennes
 # est aléatoire (parce que les valeurs
@@ -173,9 +192,7 @@ kmoy5$size
 # Visualiser les regroupements en projetant
 # sur les composantes principales
 acp <- princomp(donsmult_std)
-pairs(x = acp$scores[,1:3],	
-      lower.panel = NULL,
-      col = kmoy5$cluster)
+pairs(x = acp$scores[, 1:3], lower.panel = NULL, col = kmoy5$cluster)
 # Les coordonnées des prototypes
 # (mais données standardisées = pas interprétable...)
 kmoy5$centers
@@ -191,7 +208,6 @@ donsmult |>
 # Groupe 4: Petits nouveaux. Moins d'ancienneté, dons fréquents et refus fréquents relativement à l'ancienneté.
 # Groupe 5: Petits donateurs inactifs. Plutôt anciens, plusieurs refus
 
-
 # Modifier la matrice de distance et l'initialisation
 # distance de Manhattan (k-medianes) et k-moyennes++
 set.seed(60602)
@@ -199,13 +215,14 @@ kmed5 <- flexclust::kcca(
   x = donsmult_std,
   k = 5,
   family = kccaFamily("kmedians"),
-  control = list(initcent = "kmeanspp"))
+  control = list(initcent = "kmeanspp")
+)
 # Vérifier répartition
 kmed5@clusinfo
 # Obtenir étiquettes
 kmed5@cluster
 # Coordonnées des K-médianes (standardisées)
-t(t(kmed5@centers)*dm_std + dm_moy)
+t(t(kmed5@centers) * dm_std + dm_moy)
 # G1: Réguliers: petits dons, ancienneté
 # G2: nouveaux donateurs, dons récents, pas de refus
 # G3: nouveaux donateurs,  dons récents, refus fréquents pour durée
@@ -214,4 +231,3 @@ t(t(kmed5@centers)*dm_std + dm_moy)
 
 # Indice Rand
 randIndex(kmoy5$cluster, kmed5@cluster)
-
