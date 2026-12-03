@@ -104,10 +104,9 @@ Ce sont des méthodes dites d'**apprentissage non-supervisé**: l'objectif est d
 
 # Exemples d'analyses de regroupements
 
-- Programmes de fidélisation et résolution d'entités
 - Segmentation de la clientèle de transport en commun et élaboration de forfaits 
 - Démarchage d'organismes de charité
-- Segmentation de [quartiers de Los Angeles](https://fivethirtyeight.com/features/the-6-political-neighborhoods-of-los-angeles/) et de [New York](https://fivethirtyeight.com/features/the-5-political-boroughs-of-new-york-city/) selon leur vote
+- Segmentation de [quartiers de Los Angeles](https://web.archive.org/web/20250315204000/https://fivethirtyeight.com/features/the-6-political-neighborhoods-of-los-angeles/) et de [New York](https://web.archive.org/web/20250307013758/https://fivethirtyeight.com/features/the-5-political-boroughs-of-new-york-city/) selon leur vote
 - [Profils des électeurs albertains](https://www.cbc.ca/news/canada/calgary/danielle-smith-alberta-moderate-middle-ucp-ndp-poll-1.6651460)
 - [Positionnement de joueurs lors de match de la NBA](https://github.com/nedwardsthro/Thesis_Work)
 
@@ -377,7 +376,7 @@ knitr::include_graphics("figures/typologie-vote-france.jpg")
 
 L'analyse de regroupements cherche à créer une division de $n$ observations de $p$ variables en regroupements.
 
-1. méthodes basées sur les centroïdes et les médoïdes ($K$ moyennes, $K$ médoides)
+1. méthodes basées sur les centroïdes et les médoïdes ($K$-moyennes, $K$-médoïdes)
 2. mélanges de modèles
 3. méthodes basées sur la connectivité (regroupements hiérarchiques agglomératifs et divisifs)
 4. méthodes basées sur la densité (pas couvertes)
@@ -409,7 +408,7 @@ On cherche à assigner les observations aux groupes de manière à minimiser la 
 
 
 
-# $K$ moyennes
+# $K$-moyennes
 
 Probablement la méthode de regroupement la plus populaire en raison de son faible coût (linéaire en $n$ et $p$).
 
@@ -436,7 +435,7 @@ Avec un seul groupe, la distance par rapport à la moyenne est $\mathsf{SCT} = \
 
 
 
-# Initialisation des $K$ moyennes
+# Initialisation des $K$-moyennes
 
 **Initialisation**: on sélectionne préalablement 
 
@@ -461,14 +460,14 @@ Visionner l'animation [en ligne](https://lbelzile.github.io/math60602/03-regroup
 #| eval: false
 #| echo: false
 #| label: fig-kmoyanimation
-#| fig-cap: "Animation de l'algorithme des $K$ moyennes avec $K=3$ regroupements."
+#| fig-cap: "Animation de l'algorithme des $K$-moyennes avec $K=3$ regroupements."
 # knitr::include_graphics("figures/fig-kmoy-animation.gif")
 ```
 
 
 # Forces et faiblesses
 
-Quelques forces ($+$) et faiblesses ($-$) de l'algorithme des $K$ moyennes
+Quelques forces ($+$) et faiblesses ($-$) de l'algorithme des $K$-moyennes
 
 - ($+$) Complexité **linéaire** dans la dimension et dans le nombre de variables.
 - ($+$) L'algorithme converge rapidement vers une solution locale (garantie théorique).
@@ -482,9 +481,9 @@ Quelques forces ($+$) et faiblesses ($-$) de l'algorithme des $K$ moyennes
 - ($-$) Sensible aux valeurs initiales des prototypes.
 - ($-$) Les prototypes ne correspondent pas à des observations du groupe.
 
-# Performance des $K$ moyennes
+# Performance des $K$-moyennes
 
-Illustration de segmentations problématiques avec $K$ moyennes
+Illustration de segmentations problématiques avec $K$-moyennes
 
 
 ```{r}
@@ -597,7 +596,7 @@ knitr::include_graphics("figures/fig-voronoikmoy.png")
 
 
 
-# Hyperparamètres avec $K$ moyennes
+# Hyperparamètres avec $K$-moyennes
 
 1. le choix de la mesure de distance
 2. les valeurs initiales des prototypes
@@ -617,7 +616,7 @@ Autrement, optimisation nécessaire dans l'étape $M$ de l'algorithme.
 \footnotesize 
 
 - Choisir aléatoirement $K$ observations dans la base de données comme prototypes initiaux.
-- Procéder à l'assignation avec les $K$ moyennes et calculer le critère . 
+- Procéder à l'assignation avec les $K$-moyennes et calculer le critère . 
 - Répéter plusieurs fois
 - Prendre la meilleure segmentation du lot (celle avec la valeur optimale de la fonction objective).
 
@@ -668,7 +667,7 @@ g2 <- ggplot(data = DF,
 g2 + g1
 ```
 
-# K-moyennes dans **R**
+# K moyennes dans **R**
 
 ```{r}
 #| eval: false
@@ -686,7 +685,7 @@ kmoy5$tot.withinss # fonction objective minimal
 kmoy5$centers # barycentres (données standardisées)
 ```
 
-# Algorithme des $K$ moyennes${}^{++}$
+# Algorithme des $K$-moyennes${}^{++}$
 
 Choisir des observations comme valeurs initiales, mais avec échantillonnage préférentiel (points éloignés les uns des autres).
 
@@ -700,7 +699,7 @@ p_i = \min \{d(\mathbf{X}_i, \boldsymbol{\mu}_1; l_2)^2, \ldots, d(\mathbf{X}_i,
 \end{align*}
 2. Choisir le prototype initial $\boldsymbol{\mu}_k$ au hasard parmi les observations avec une probabilité de $p_i/\sum_{j} p_j$ pour l'observation $\mathbf{X}_i$.
 
-#  $K$ moyennes${}^{++}$ dans **R**
+#  $K$-moyennes${}^{++}$ dans **R**
 
 Utiliser le paquet `flexclust` 
 ```{r}
@@ -727,7 +726,7 @@ Plusieurs critères généralement applicables
 - silhouettes (`cluster::silhouette`)
 - statistique d'écart (`cluster::clusGap`)
 
-Critères plus spécifiques aux $K$ moyennes rattachés à la fonction objective
+Critères plus spécifiques aux $K$-moyennes rattachés à la fonction objective
 
 - graphique du $R^2$
 - critère d'information bayésien "BIC"
@@ -755,7 +754,7 @@ $$\textsf{BIC}=\mathsf{SCD}_K + \ln(n)Kp$$
 
 La plus petite valeur du "$\textsf{BIC}$" est préférable.
 
-# Graphique de coefficient de détermination $R^2$
+# Coefficient de détermination
 
 Le pourcentage de variance expliqué augmente de manière plus ou moins constante jusqu'à 8 ou 9 composantes.
 
@@ -858,7 +857,7 @@ plot(s.pam,
 abline(v = mean(s.pam[,3]))
 ```
 
-# Silhouettes avec segmentation des $K$ moyennes
+# Silhouettes avec segmentation des $K$-moyennes
 
 ```{r}
 #| eval: true
@@ -909,7 +908,7 @@ Vérifiez que la taille des segments n'est pas fortement débalancée.
 #| eval: true
 #| echo: false
 #| label: tbl-kmoy5resume
-#| tbl-cap: "Moyenne des variables explicatives par segment (segmentation avec $K$ moyennes et cinq regroupements)."
+#| tbl-cap: "Moyenne des variables explicatives par segment (segmentation avec $K$-moyennes et cinq regroupements)."
 set.seed(60602)
 kmoy5 <- kmeans(
    x = donsmult_std, # données
@@ -949,6 +948,6 @@ Les regroupements obtenus sont interprétables:
 
 - L'analyse de regroupement (*clustering*) est une méthode d'apprentissage non-supervisée
 - Plusieurs choix de l'analyste (mesure de dissimilarité, algorithme, choix des hyperparamètres) impactent la segmentation et peuvent mener à des résultats très différents avec les mêmes données.
-- L'algorithme des $K$ moyennes est le plus employé et son faible coût permet son utilisation avec des mégadonnées.
+- L'algorithme des $K$-moyennes est le plus employé et son faible coût permet son utilisation avec des mégadonnées.
 
 

@@ -1,18 +1,18 @@
 % Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
 \PassOptionsToPackage{unicode}{hyperref}
 \PassOptionsToPackage{hyphens}{url}
 %
 \documentclass[
   ignorenonframetext,
 ]{beamer}
+\newif\ifbibliography
 \usepackage{pgfpages}
 \setbeamertemplate{caption}[numbered]
 \setbeamertemplate{caption label separator}{: }
 \setbeamercolor{caption name}{fg=normal text.fg}
 \beamertemplatenavigationsymbolsempty
-% Prevent slide breaks in the middle of a paragraph
-\widowpenalties 1 10000
-\raggedbottom
+% remove section numbering
 \setbeamertemplate{part page}{
   \centering
   \begin{beamercolorbox}[sep=16pt,center]{part title}
@@ -21,16 +21,19 @@
 }
 \setbeamertemplate{section page}{
   \centering
-  \begin{beamercolorbox}[sep=12pt,center]{part title}
+  \begin{beamercolorbox}[sep=12pt,center]{section title}
     \usebeamerfont{section title}\insertsection\par
   \end{beamercolorbox}
 }
 \setbeamertemplate{subsection page}{
   \centering
-  \begin{beamercolorbox}[sep=8pt,center]{part title}
+  \begin{beamercolorbox}[sep=8pt,center]{subsection title}
     \usebeamerfont{subsection title}\insertsubsection\par
   \end{beamercolorbox}
 }
+% Prevent slide breaks in the middle of a paragraph
+\widowpenalties 1 10000
+\raggedbottom
 \AtBeginPart{
   \frame{\partpage}
 }
@@ -43,25 +46,24 @@
 \AtBeginSubsection{
   \frame{\subsectionpage}
 }
-
-\usepackage{amsmath,amssymb}
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
   \usepackage{textcomp} % provide euro and other symbols
 \else % if luatex or xetex
-  \usepackage{unicode-math}
+  \usepackage{unicode-math} % this also loads fontspec
   \defaultfontfeatures{Scale=MatchLowercase}
   \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
 \fi
 \usepackage{lmodern}
-\usecolortheme{Flip}
+
+\usecolortheme[]{Flip}
 \usefonttheme{serif} % use mainfont rather than sansfont for slide text
-\useinnertheme{Flip}
-\useoutertheme{Flip}
-\ifPDFTeX\else  
-    % xetex/luatex font selection
+\useinnertheme[]{Flip}
+\useoutertheme[]{Flip}
+\ifPDFTeX\else
+  % xetex/luatex font selection
   \setmainfont[]{VisbyCF-Medium}
   \setsansfont[]{Latin Modern Sans}
   \setmathfont[]{Latin Modern Math}
@@ -82,10 +84,6 @@
 }{% if KOMA class
   \KOMAoptions{parskip=half}}
 \makeatother
-\usepackage{xcolor}
-\newif\ifbibliography
-\setlength{\emergencystretch}{3em} % prevent overfull lines
-\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
 
 \usepackage{color}
 \usepackage{fancyvrb}
@@ -105,7 +103,7 @@
 \newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
 \newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
 \newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
-\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
 \newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
 \newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
 \newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
@@ -115,7 +113,7 @@
 \newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
 \newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
 \newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
-\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
 \newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
 \newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
 \newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
@@ -128,8 +126,8 @@
 \newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
 \newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
 
-\providecommand{\tightlist}{%
-  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
 \usepackage{calc} % for calculating minipage widths
 \usepackage{caption}
 % Make caption package work with longtable
@@ -138,17 +136,33 @@
 \makeatother
 \usepackage{graphicx}
 \makeatletter
-\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
-\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
-\makeatother
-% Scale images if necessary, so that they will not overflow the page
-% margins by default, and it is still possible to overwrite the defaults
-% using explicit options in \includegraphics[width, height, ...]{}
-\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
 % Set default figure placement to htbp
-\makeatletter
 \def\fps@figure{htbp}
 \makeatother
+
+
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
 
 \usepackage{booktabs}
 \usepackage{longtable}
@@ -158,7 +172,8 @@
 \usepackage{float}
 \usepackage{colortbl}
 \usepackage{pdflscape}
-\usepackage{tabu}
+\usepackage{tabularx}
+\usepackage{xltabular}
 \usepackage{threeparttable}
 \usepackage{threeparttablex}
 \usepackage[normalem]{ulem}
@@ -167,10 +182,7 @@
 \usepackage{tabu}
 \usepackage{mathtools}
 \usepackage{mathrsfs}
-\makeatletter
-\makeatother
-\makeatletter
-\makeatother
+\renewcommand{\boldsymbol}[1]{\symbfit{#1}}
 \makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \AtBeginDocument{%
@@ -207,51 +219,44 @@
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \makeatother
 \makeatletter
+\makeatother
+\makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
 \makeatother
-\makeatletter
-\@ifpackageloaded{tcolorbox}{}{\usepackage[skins,breakable]{tcolorbox}}
-\makeatother
-\makeatletter
-\@ifundefined{shadecolor}{\definecolor{shadecolor}{rgb}{.97, .97, .97}}
-\makeatother
-\makeatletter
-\makeatother
-\makeatletter
-\makeatother
-\ifLuaTeX
-  \usepackage{selnolig}  % disable illegal ligatures
-\fi
-\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+
+\usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
-\urlstyle{same} % disable monospaced font for URLs
+\urlstyle{same}
 \hypersetup{
   pdftitle={Analyse de regroupements},
   pdfauthor={Léo Belzile},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
-\title{Analyse de regroupements}
-\subtitle{Analyse multidimensionnelle appliquée}
+
+\title{\texorpdfstring{Analyse de
+regroupements}{Analyse de regroupements}}
+\subtitle{\texorpdfstring{Analyse multidimensionnelle
+appliquée}{Analyse multidimensionnelle appliquée}}
 \author{Léo Belzile}
 \date{}
 \institute{HEC Montréal}
 
 \begin{document}
 \frame{\titlepage}
-\ifdefined\Shaded\renewenvironment{Shaded}{\begin{tcolorbox}[borderline west={3pt}{0pt}{shadecolor}, sharp corners, boxrule=0pt, interior hidden, enhanced, breakable, frame hidden]}{\end{tcolorbox}}\fi
+
 
 \begin{frame}{Algorithmes pour l'analyse de regroupements}
-\protect\hypertarget{algorithmes-pour-lanalyse-de-regroupements}{}
+\protect\phantomsection\label{algorithmes-pour-lanalyse-de-regroupements}
 L'analyse de regroupements cherche à créer une division de \(n\)
 observations de \(p\) variables en regroupements.
 
 \begin{enumerate}
 \tightlist
 \item
-  méthodes basées sur les centroïdes et les médoïdes (\(k\)-moyennes,
-  \(k\)-médoides)
+  méthodes basées sur les centroïdes et les médoïdes (\(K\)-moyennes,
+  \(K\)-médoides)
 \item
   mélanges de modèles
 \item
@@ -263,7 +268,7 @@ observations de \(p\) variables en regroupements.
 \end{frame}
 
 \begin{frame}{Algorithme de partition autour des médoïdes (PAM)}
-\protect\hypertarget{algorithme-de-partition-autour-des-muxe9douxefdes-pam}{}
+\protect\phantomsection\label{algorithme-de-partition-autour-des-muxe9douxefdes-pam}
 \begin{enumerate}
 \tightlist
 \item
@@ -292,7 +297,7 @@ observations de \(p\) variables en regroupements.
 \end{frame}
 
 \begin{frame}{Algorithme CLARA (1/2)}
-\protect\hypertarget{algorithme-clara-12}{}
+\protect\phantomsection\label{algorithme-clara-12}
 L'algorithme CLARA, décrit dans Kaufman \& Rousseeuw (1990), réduit le
 coût de calcul et de stockage.
 
@@ -301,7 +306,7 @@ On répète \(S\) fois les instructions suivantes:
 \begin{itemize}
 \tightlist
 \item
-  Tirer un sous-échantillon aléatoire de taille \(n_S\)
+  Tirer un échantillon aléatoire de taille \(n_S\)
 
   \begin{itemize}
   \tightlist
@@ -324,7 +329,7 @@ petite distance moyenne parmi les \(S\).
 \end{frame}
 
 \begin{frame}[fragile]{PAM et CLARA dans \textbf{R}}
-\protect\hypertarget{pam-et-clara-dans-r}{}
+\protect\phantomsection\label{pam-et-clara-dans-r}
 Disponible depuis le paquet \texttt{cluster}.
 
 \begin{Shaded}
@@ -332,7 +337,7 @@ Disponible depuis le paquet \texttt{cluster}.
 \FunctionTok{set.seed}\NormalTok{(}\DecValTok{60602}\NormalTok{)}
 \NormalTok{kmedoide5 }\OtherTok{\textless{}{-}}\NormalTok{ cluster}\SpecialCharTok{::}\FunctionTok{clara}\NormalTok{(}
    \AttributeTok{x =}\NormalTok{ donsmult\_std,}
-   \AttributeTok{k =}\NormalTok{ 5L, }\CommentTok{\# nombre de groupes}
+   \AttributeTok{k =} \DecValTok{5}\NormalTok{L, }\CommentTok{\# nombre de groupes}
    \AttributeTok{sampsize =} \DecValTok{500}\NormalTok{, }\CommentTok{\#taille échantillon pour PAM}
    \AttributeTok{metric =} \StringTok{"euclidean"}\NormalTok{, }\CommentTok{\# distance l2}
    \CommentTok{\#cluster.only = TRUE, \# ne conserver que étiquettes}
@@ -344,29 +349,29 @@ Disponible depuis le paquet \texttt{cluster}.
 \end{frame}
 
 \begin{frame}{Valeurs initiales et paramètres}
-\protect\hypertarget{valeurs-initiales-et-paramuxe8tres}{}
+\protect\phantomsection\label{valeurs-initiales-et-paramuxe8tres}
 \footnotesize
 
 Même hyperparamètres que \(K\)-moyennes (dissemblance, nombre de
-regroupements, initialisation et séparation).
-
-Comme les \(K\)-moyennes, on fera plusieurs essais pour trouver de
-bonnes valeurs de départ. On peut tracer le profil des silhouettes.
+regroupements, initialisation). On fera plusieurs essais pour trouver de
+bonnes valeurs de départ.
 
 \begin{figure}
 
-{\centering \includegraphics[width=0.8\textwidth,height=\textheight]{MATH60602-diapos12_files/figure-beamer/fig-clarasilhouette-1.pdf}
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{MATH60602-diapos12_files/figure-beamer/fig-clarasilhouette-1.pdf}
 
 }
 
-\caption{\label{fig-clarasilhouette}Silhouettes pour les données de dons
-multiples avec l'algorithme CLARA pour \(K=5\) regroupements.}
+\caption{\label{fig-clarasilhouette}Silhouettes avec l'algorithme CLARA
+pour \(K=5\) regroupements.}
 
-\end{figure}
+\end{figure}%
 \end{frame}
 
 \begin{frame}[fragile]{Prototypes}
-\protect\hypertarget{prototypes}{}
+\protect\phantomsection\label{prototypes}
 Puisque les prototypes (médoïdes) sont des observations, on peut
 simplement extraire leur identifiant.
 
@@ -380,7 +385,7 @@ simplement extraire leur identifiant.
 \end{frame}
 
 \begin{frame}{Avantages et inconvénients des \(K\)-médoïdes}
-\protect\hypertarget{avantages-et-inconvuxe9nients-des-k-muxe9douxefdes}{}
+\protect\phantomsection\label{avantages-et-inconvuxe9nients-des-k-muxe9douxefdes}
 \begin{itemize}
 \tightlist
 \item
@@ -397,7 +402,7 @@ simplement extraire leur identifiant.
 \end{frame}
 
 \begin{frame}{Mélange de modèles}
-\protect\hypertarget{muxe9lange-de-moduxe8les}{}
+\protect\phantomsection\label{muxe9lange-de-moduxe8les}
 On suppose qu'on a \(K\) groupes, chacun caractérisé par une densité de
 dimension \(p\), soit \(f_k(\boldsymbol{X}_i;\boldsymbol{\theta}_k)\) si
 \(\boldsymbol{X}_i\) provient du groupe \(k=1, \ldots, K\).
@@ -412,7 +417,7 @@ La probabilité qu'une observation soit tirée du groupe \(G=k\) est
 \end{frame}
 
 \begin{frame}{Estimation du mélange de modèle}
-\protect\hypertarget{estimation-du-muxe9lange-de-moduxe8le}{}
+\protect\phantomsection\label{estimation-du-muxe9lange-de-moduxe8le}
 La vraisemblance est une fonction des paramètres \(\boldsymbol{\mu}_k\),
 \(\boldsymbol{\Sigma}_k\) et de la probabilité \(\pi_k\) qu'une
 observation \(\mathbf{X}_i\) tombe dans le groupe \(k\), \begin{align*}
@@ -438,7 +443,7 @@ probabiliste}).
 \end{frame}
 
 \begin{frame}{Fléau de la dimension}
-\protect\hypertarget{fluxe9au-de-la-dimension}{}
+\protect\phantomsection\label{fluxe9au-de-la-dimension}
 Chacune des \(K\) matrice de covariance contient \(p(p+1)/2\)
 paramètres!
 
@@ -453,28 +458,32 @@ estimer.
 \end{frame}
 
 \begin{frame}[fragile]{Paramétrisation des matrices de covariance}
-\protect\hypertarget{paramuxe9trisation-des-matrices-de-covariance}{}
+\protect\phantomsection\label{paramuxe9trisation-des-matrices-de-covariance}
 La matrice de covariance dans \texttt{mclust} est paramétrisée en
 fonction de
 
 \begin{itemize}
 \tightlist
 \item
-  \(\lambda\), qui contrôle le volume,
+  \textbf{volume} \(\lambda\)
 \item
-  une matrice diagonale \(\mathbf{A}\) qui contrôle les variances de
-  chaque observation et
+  \textbf{forme}: une matrice diagonale \(\mathbf{A}\) qui contrôle les
+  variances de chaque observation (sphérique ou ellipsoïdale)
 \item
-  \(\mathbf{D}\) une matrice orthogonale qui permet de créer de la
-  corrélation entre observations.
+  \textbf{orientation}: \(\mathbf{D}\) une matrice orthogonale qui
+  permet de créer de la corrélation entre observations.
 \end{itemize}
 
 Un index \(k\) spécifie que cette composante varie d'un regroupement à
 l'autre.
+
+La convention dans \texttt{mclust} est d'utiliser trois lettres (pour
+volume, forme et orientation) avec \texttt{I} (pas applicable),
+\texttt{E} (si identique ou \texttt{V} (variable).
 \end{frame}
 
 \begin{frame}[fragile]{Paramétrisation des variables}
-\protect\hypertarget{paramuxe9trisation-des-variables}{}
+\protect\phantomsection\label{paramuxe9trisation-des-variables}
 Voir \texttt{mclust.options("emModelNames")} et la documentation dans le
 Tableau 3 de
 \href{https://journal.r-project.org/archive/2016/RJ-2016-021/RJ-2016-021.pdf}{l'article
@@ -482,7 +491,9 @@ sur \texttt{mclust}}.
 
 \begin{figure}
 
-{\centering \includegraphics[width=0.8\textwidth,height=\textheight]{figures/mclust5-parametrization.png}
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{figures/mclust5-parametrization.png}
 
 }
 
@@ -491,11 +502,11 @@ modèle selon la forme de la structure de covariance. Tirée de
 \href{(https://journal.r-project.org/archive/2016/RJ-2016-021/RJ-2016-021.pdf)}{\texttt{mclust5}},
 licence \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
 
-\end{figure}
+\end{figure}%
 \end{frame}
 
 \begin{frame}[fragile]{Paquet \texttt{mclust}}
-\protect\hypertarget{paquet-mclust}{}
+\protect\phantomsection\label{paquet-mclust}
 \begin{Shaded}
 \begin{Highlighting}[numbers=left,,]
 \DocumentationTok{\#\# Mélanges de modèles gaussiens}
@@ -513,12 +524,12 @@ licence \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
 \end{Highlighting}
 \end{Shaded}
 
-On peut obtenir les étiquettes (avec \texttt{0} pour le bruit) avec
+On peut obtenir les étiquettes (avec \texttt{0} pour aberrances) avec
 \texttt{mmg\$classification}.
 \end{frame}
 
 \begin{frame}{Hyperparamètres}
-\protect\hypertarget{hyperparamuxe8tres}{}
+\protect\phantomsection\label{hyperparamuxe8tres}
 \begin{itemize}
 \tightlist
 \item
@@ -538,7 +549,7 @@ plus petit BIC.
 \end{frame}
 
 \begin{frame}[fragile]{Sélection des hyperparamètres}
-\protect\hypertarget{suxe9lection-des-hyperparamuxe8tres}{}
+\protect\phantomsection\label{suxe9lection-des-hyperparamuxe8tres}
 \begin{Shaded}
 \begin{Highlighting}[numbers=left,,]
 \FunctionTok{plot}\NormalTok{(mmg, }\AttributeTok{what =} \StringTok{"BIC"}\NormalTok{)}
@@ -549,25 +560,29 @@ plus petit BIC.
 
 \begin{figure}
 
-{\centering \includegraphics[width=0.8\textwidth,height=\textheight]{MATH60602-diapos12_files/figure-beamer/fig-mclustbic-1.pdf}
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{MATH60602-diapos12_files/figure-beamer/fig-mclustbic-1.pdf}
 
 }
 
 \caption{\label{fig-mclustbic}Valeur du négatif du BIC pour les mélanges
 de modèles gaussiens selon le nombre de regroupements et la structure de
-covariance.}
+covariance. La valeur maximum est préférable.}
 
-\end{figure}
+\end{figure}%
 
 Le logiciel n'arrive pas à estimer certains modèles complexes quand le
 nombre de groupes est trop élevé.
 \end{frame}
 
 \begin{frame}{Représentation graphique des regroupements}
-\protect\hypertarget{repruxe9sentation-graphique-des-regroupements}{}
+\protect\phantomsection\label{repruxe9sentation-graphique-des-regroupements}
 \begin{figure}
 
-{\centering \includegraphics[width=0.9\textwidth,height=\textheight]{MATH60602-diapos12_files/figure-beamer/fig-classifreducmclust-1.pdf}
+\centering{
+
+\includegraphics[width=0.9\linewidth,height=\textheight,keepaspectratio]{MATH60602-diapos12_files/figure-beamer/fig-classifreducmclust-1.pdf}
 
 }
 
@@ -575,12 +590,12 @@ nombre de groupes est trop élevé.
 colorées par regroupement (gauche) et structure des regroupements avec
 ellipsoides de confiance (droite).}
 
-\end{figure}
+\end{figure}%
 \end{frame}
 
 \begin{frame}[fragile]{Avantages et inconvénients des mélanges de
 modèles}
-\protect\hypertarget{avantages-et-inconvuxe9nients-des-muxe9langes-de-moduxe8les}{}
+\protect\phantomsection\label{avantages-et-inconvuxe9nients-des-muxe9langes-de-moduxe8les}
 \begin{itemize}
 \tightlist
 \item
@@ -596,13 +611,13 @@ modèles}
 \item
   (\(-\)) le coût de calcul est plus élevé que les \(K\)-moyennes
 \item
-  (\(-\)) le nombre de paramètre des matrices de covariance augmente
+  (\(-\)) le nombre de paramètres des matrices de covariance augmente
   rapidement avec la dimension \(p\).
 \end{itemize}
 \end{frame}
 
 \begin{frame}{Regroupements hiérarchiques}
-\protect\hypertarget{regroupements-hiuxe9rarchiques}{}
+\protect\phantomsection\label{regroupements-hiuxe9rarchiques}
 Méthode déterministe de regroupement à partir d'une matrice de
 dissimilarité.
 
@@ -619,7 +634,7 @@ dissimilarité.
 \end{frame}
 
 \begin{frame}[fragile]{Fonction de liaison}
-\protect\hypertarget{fonction-de-liaison}{}
+\protect\phantomsection\label{fonction-de-liaison}
 Il y a plusieurs façons de calculer la distance entre deux groupes
 d'observations de plusieurs observations, notamment
 
@@ -641,21 +656,23 @@ d'observations de plusieurs observations, notamment
 \end{frame}
 
 \begin{frame}{Illustration des mesures de liaison}
-\protect\hypertarget{illustration-des-mesures-de-liaison}{}
+\protect\phantomsection\label{illustration-des-mesures-de-liaison}
 \begin{figure}
 
-{\centering \includegraphics[width=0.8\textwidth,height=\textheight]{MATH60602-diapos12_files/figure-beamer/fig-distances-1.pdf}
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{MATH60602-diapos12_files/figure-beamer/fig-distances-1.pdf}
 
 }
 
 \caption{\label{fig-distances}Distances entre regroupements selon la
 liaison (simple, complète, barycentre, homogenéité de Ward).}
 
-\end{figure}
+\end{figure}%
 \end{frame}
 
 \begin{frame}{Méthode de Ward}
-\protect\hypertarget{muxe9thode-de-ward}{}
+\protect\phantomsection\label{muxe9thode-de-ward}
 La méthode de Ward utilise l'homogénéité comme critère.
 
 Pour chaque groupe, on calcule la somme des carrés des distances par
@@ -670,7 +687,7 @@ moins possible l'homogénéité.
 \end{frame}
 
 \begin{frame}{Performance relative}
-\protect\hypertarget{performance-relative}{}
+\protect\phantomsection\label{performance-relative}
 \begin{itemize}
 \item
   \textbf{Liaison simple}: fonctionne bien si l'écart entre deux
@@ -692,7 +709,7 @@ pour une illustration.
 \end{frame}
 
 \begin{frame}[fragile]{Méthodes hiérarchiques et coût de calcul}
-\protect\hypertarget{muxe9thodes-hiuxe9rarchiques-et-couxfbt-de-calcul}{}
+\protect\phantomsection\label{muxe9thodes-hiuxe9rarchiques-et-couxfbt-de-calcul}
 Les algorithmes de regroupement hiérarchiques stockent une matrice de
 dissemblance \(n \times n\): coût de stockage quadratique
 \(\mathrm{O}(n^2)\).
@@ -711,7 +728,7 @@ empreinte mémoire inférieure (\emph{plus rapide}!)
 \end{frame}
 
 \begin{frame}[fragile]{Genie}
-\protect\hypertarget{genie}{}
+\protect\phantomsection\label{genie}
 La fonction de liaison simple permet des calculs rapides, mais le
 résultat est rarement satisfaisant.
 
@@ -729,7 +746,7 @@ entre les regroupements dont un de la taille minimale courante.
 \end{frame}
 
 \begin{frame}{Hyperparamètres des méthodes hiérarchiques}
-\protect\hypertarget{hyperparamuxe8tres-des-muxe9thodes-hiuxe9rarchiques}{}
+\protect\phantomsection\label{hyperparamuxe8tres-des-muxe9thodes-hiuxe9rarchiques}
 \begin{enumerate}
 \tightlist
 \item
@@ -752,10 +769,12 @@ On élague l'arbre à la hauteur voulue.
 \end{frame}
 
 \begin{frame}{Dendrogramme}
-\protect\hypertarget{dendrogramme}{}
+\protect\phantomsection\label{dendrogramme}
 \begin{figure}
 
-{\centering \includegraphics[width=0.8\textwidth,height=\textheight]{MATH60602-diapos12_files/figure-beamer/fig-dendrogramme-1.pdf}
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{MATH60602-diapos12_files/figure-beamer/fig-dendrogramme-1.pdf}
 
 }
 
@@ -763,13 +782,13 @@ On élague l'arbre à la hauteur voulue.
 regroupement hiérarchique avec la méthode de Ward et 100 premières
 observations.}
 
-\end{figure}
+\end{figure}%
 \end{frame}
 
 \begin{frame}{Critères pour Ward}
-\protect\hypertarget{crituxe8res-pour-ward}{}
-On peut choisir \(K\) à partir du pourcentage de variance expliquée,
-\(R^2\) en calculant
+\protect\phantomsection\label{crituxe8res-pour-ward}
+Comme pour les \(K\)-moyennes, on peut choisir \(K\) à partir du
+pourcentage de variance expliquée, \(R^2\) en calculant
 \[R^2_{(M)} = 1-\mathrm{SCD}_{(M)}/\mathrm{SCD}_{(1)},\] où
 \(\mathrm{SCD}_{(1)}\) est l'homogénéité globale avec un seul groupe.
 
@@ -779,7 +798,7 @@ l'autre, renormalisée par
 \end{frame}
 
 \begin{frame}[fragile]{Critères d'homogénéité (Ward)}
-\protect\hypertarget{crituxe8res-dhomoguxe9nuxe9ituxe9-ward}{}
+\protect\phantomsection\label{crituxe8res-dhomoguxe9nuxe9ituxe9-ward}
 \begin{Shaded}
 \begin{Highlighting}[numbers=left,,]
 \NormalTok{ward }\OtherTok{\textless{}{-}}\NormalTok{ fastcluster}\SpecialCharTok{::}\FunctionTok{hclust}\NormalTok{(}
@@ -793,20 +812,16 @@ l'autre, renormalisée par
 \end{frame}
 
 \begin{frame}{Graphiques du \(R^2\) et du \(R^2\) semi-partiel}
-\protect\hypertarget{graphiques-du-r2-et-du-r2-semi-partiel}{}
+\protect\phantomsection\label{graphiques-du-r2-et-du-r2-semi-partiel}
 On cherche un point d'inflection (un coude).
 
-\begin{figure}
-
-{\centering \includegraphics[width=0.8\textwidth,height=\textheight]{MATH60602-diapos12_files/figure-beamer/unnamed-chunk-15-1.pdf}
-
-}
-
-\end{figure}
+\begin{center}
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{MATH60602-diapos12_files/figure-beamer/unnamed-chunk-8-1.pdf}
+\end{center}
 \end{frame}
 
 \begin{frame}{Avantages et inconvénient, regroupements hiérarchiques}
-\protect\hypertarget{avantages-et-inconvuxe9nient-regroupements-hiuxe9rarchiques}{}
+\protect\phantomsection\label{avantages-et-inconvuxe9nient-regroupements-hiuxe9rarchiques}
 \begin{itemize}
 \tightlist
 \item
@@ -815,13 +830,13 @@ On cherche un point d'inflection (un coude).
 \item
   (\(+\)) les méthodes d'arborescence sont faciles à expliquer
 \item
+  (\(+\)) le nombre de groupes n'a pas à être spécifié apriori (une
+  seule estimation)
+\item
   (\(-\)) l'assignation d'une observation à un regroupement est finale
 \item
   (\(-\)) les aberrances ne sont pas traitées et sont souvent assignées
   dans des regroupements à part
-\item
-  (\(-\)) le nombre de groupes n'a pas à être spécifié apriori (une
-  seule estimation)
 \item
   (\(-\)) le coût de calcul est prohibitif, avec une complexité
   quadratique de \(\mathrm{O}(n^2)\) pour la méthode de liaison simple
@@ -831,18 +846,18 @@ On cherche un point d'inflection (un coude).
 \end{frame}
 
 \begin{frame}{Méthodes basées sur la densité}
-\protect\hypertarget{muxe9thodes-basuxe9es-sur-la-densituxe9}{}
+\protect\phantomsection\label{muxe9thodes-basuxe9es-sur-la-densituxe9}
 L'algorithme DBSCAN (\emph{density-based spatial clustering of
 applications with noise}) est une méthode de partitionnement basée sur
 la densité des points.
 
 L'idée de base de l'algorithme est de tracer une boule de rayon
-\(\epsilon\) autour de chaque observation et de voir si elle inclut
-d'autres observations.
+\(\epsilon\) autour de chaque observation et de voir si la sphère inclut
+\(M\) observations.
 \end{frame}
 
 \begin{frame}{Mécanisme d'assignation}
-\protect\hypertarget{muxe9canisme-dassignation}{}
+\protect\phantomsection\label{muxe9canisme-dassignation}
 L'algorithme classe les observations en trois catégories:
 
 \begin{itemize}
@@ -859,8 +874,26 @@ L'algorithme classe les observations en trois catégories:
 \end{itemize}
 \end{frame}
 
+\begin{frame}{Classification avec DBSCAN}
+\protect\phantomsection\label{classification-avec-dbscan}
+\begin{figure}
+
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{MATH60602-diapos12_files/figure-beamer/fig-dbscan1-1.pdf}
+
+}
+
+\caption{\label{fig-dbscan1}Illustration de la classification des points
+avec DBSCAN (vert pour central, bleu pour frontière, rouge pour isolé):
+toutes les observations sont assignées à un regroupement, moins une
+aberrance.}
+
+\end{figure}%
+\end{frame}
+
 \begin{frame}{Algorithme DBSCAN}
-\protect\hypertarget{algorithme-dbscan}{}
+\protect\phantomsection\label{algorithme-dbscan}
 L'algorithme répète les étapes suivantes jusqu'à ce que chaque
 observation ait été visitée.
 
@@ -889,7 +922,7 @@ regroupements.
 \end{frame}
 
 \begin{frame}{Hyperparamètres}
-\protect\hypertarget{hyperparamuxe8tres-1}{}
+\protect\phantomsection\label{hyperparamuxe8tres-1}
 \begin{itemize}
 \tightlist
 \item
@@ -898,29 +931,14 @@ regroupements.
   le nombre minimal de points pour former un regroupement, \(M\)
 \end{itemize}
 
-Hyperparamètres \(M\) et \(\epsilon\) corrélés: si on augmente le nombre
-minimal de point \(M\) par regroupement, il faudra également augmenter
-le rayon \(\epsilon\) pour éviter d'avoir un nombre trop élevé de points
-isolés et d'aberrances.
-\end{frame}
-
-\begin{frame}{Classification avec DBSCAN}
-\protect\hypertarget{classification-avec-dbscan}{}
-\begin{figure}
-
-{\centering \includegraphics[width=0.8\textwidth,height=\textheight]{MATH60602-diapos12_files/figure-beamer/fig-dbscan1-1.pdf}
-
-}
-
-\caption{\label{fig-dbscan1}Illustration de la classification des points
-avec DBSCAN: toutes les observations sont assignées à un regroupement,
-moins une aberrance.}
-
-\end{figure}
+Les hyperparamètres \(M\) et \(\epsilon\) corrélés: si on augmente le
+nombre minimal de point \(M\) par regroupement, il faudra également
+augmenter le rayon \(\epsilon\) pour éviter d'avoir un nombre trop élevé
+de points isolés et d'aberrances.
 \end{frame}
 
 \begin{frame}[fragile]{Choix des hyperparamètres}
-\protect\hypertarget{choix-des-hyperparamuxe8tres}{}
+\protect\phantomsection\label{choix-des-hyperparamuxe8tres}
 Avec \(p\) variables explicatives, on recommande \(M > p+1\).
 
 Pour \(\varepsilon\), considérer les \(M\) plus proches voisins.
@@ -942,23 +960,25 @@ voisins pour chaque observation:
 \end{frame}
 
 \begin{frame}{Critère du coude}
-\protect\hypertarget{crituxe8re-du-coude}{}
+\protect\phantomsection\label{crituxe8re-du-coude}
 \begin{figure}
 
-{\centering \includegraphics[width=0.8\textwidth,height=\textheight]{MATH60602-diapos12_files/figure-beamer/fig-dbscan2-1.pdf}
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{MATH60602-diapos12_files/figure-beamer/fig-dbscan2-1.pdf}
 
 }
 
 \caption{\label{fig-dbscan2}Graphique des distances entre chaque
 observation et son troisième plus proche voisin (gauche), en fonction du
 pourcentage d'observations à moins de cette distance et regroupements
-obtenus avec DBSCAN avec \(M=10\) et \(\epsilon=1.1\) (droite).}
+obtenus avec DBSCAN avec \(M=4\) et \(\epsilon=1.1\) (droite).}
 
-\end{figure}
+\end{figure}%
 \end{frame}
 
 \begin{frame}{Avantages et inconvénients de DBSCAN (1/2)}
-\protect\hypertarget{avantages-et-inconvuxe9nients-de-dbscan-12}{}
+\protect\phantomsection\label{avantages-et-inconvuxe9nients-de-dbscan-12}
 \begin{itemize}
 \tightlist
 \item
@@ -978,7 +998,7 @@ obtenus avec DBSCAN avec \(M=10\) et \(\epsilon=1.1\) (droite).}
 \end{frame}
 
 \begin{frame}{Avantages et inconvénients de DBSCAN (2/2)}
-\protect\hypertarget{avantages-et-inconvuxe9nients-de-dbscan-22}{}
+\protect\phantomsection\label{avantages-et-inconvuxe9nients-de-dbscan-22}
 \begin{itemize}
 \tightlist
 \item
@@ -992,11 +1012,13 @@ obtenus avec DBSCAN avec \(M=10\) et \(\epsilon=1.1\) (droite).}
 \item
   (\(-\)) comme la plupart des algorithmes, le voisinage des points
   devient épars quand \(p\) augmente en raison du fléau de la dimension.
+  On peut considérer des méthodes de réduction de la dimension (par
+  exemple, \(t\)-SNE) et appliquer l'algorithme sur ces dernières.
 \end{itemize}
 \end{frame}
 
 \begin{frame}{Comparaison de segmentations}
-\protect\hypertarget{comparaison-de-segmentations}{}
+\protect\phantomsection\label{comparaison-de-segmentations}
 On veut parfois comparer les regroupements de différentes méthodes.
 
 Les étiquettes ne sont pas nécessairement identiques même si les
@@ -1019,7 +1041,7 @@ d'observation.
 \end{frame}
 
 \begin{frame}{Indice de Rand}
-\protect\hypertarget{indice-de-rand}{}
+\protect\phantomsection\label{indice-de-rand}
 On indique si les paires d'observations sont dans le même groupe (1) ou
 un groupe différent (0).
 
@@ -1033,6 +1055,7 @@ Exemple: deux partitions de 4 observations
   Étiquettes de la méthode \(B\) avec trois regroupements: (3, 1, 3, 2)
 \end{itemize}
 
+{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}cccccc@{}}
 \toprule\noalign{}
 \{1,2\} & \{1,3\} & \{1,4\} & \{2,3\} & \{2,4\} & \{3,4\} \\
@@ -1041,6 +1064,7 @@ Exemple: deux partitions de 4 observations
 10 & 11 & 00 & 10 & 00 & 00 \\
 \bottomrule\noalign{}
 \end{longtable}
+}
 
 L'indice de Rand est le taux de bonne classification du tableau de
 contingence résultant. Parmi les six paires, quatre sont concordantes
@@ -1050,7 +1074,7 @@ Une valeur de 1 indique que les deux partitions sont identiques.
 \end{frame}
 
 \begin{frame}{Récapitulatif}
-\protect\hypertarget{ruxe9capitulatif}{}
+\protect\phantomsection\label{ruxe9capitulatif}
 Les étapes d'une analyse de regroupements
 
 \begin{enumerate}
@@ -1075,7 +1099,7 @@ Les étapes d'une analyse de regroupements
 \end{frame}
 
 \begin{frame}{Récapitulatif}
-\protect\hypertarget{ruxe9capitulatif-1}{}
+\protect\phantomsection\label{ruxe9capitulatif-1}
 \begin{itemize}
 \tightlist
 \item
@@ -1103,7 +1127,7 @@ Les étapes d'une analyse de regroupements
 \end{frame}
 
 \begin{frame}{Récapitulatif}
-\protect\hypertarget{ruxe9capitulatif-2}{}
+\protect\phantomsection\label{ruxe9capitulatif-2}
 Le Diable est dans les détails:
 
 \begin{itemize}
@@ -1119,6 +1143,7 @@ Le Diable est dans les détails:
 Le nombre de groupes peut être guidé par le contexte: les formules et
 indicateurs de qualité servent de balises.
 \end{frame}
+
 
 
 

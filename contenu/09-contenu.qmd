@@ -27,5 +27,3 @@ title: "Analyse de survie"
 - Pouvoir manipuler une base de données pour des variables explicatives qui varient dans le temps
 - Comprendre les avantages et inconvénients des extensions du modèle de Cox (stratification, risques non proportionnels)
 - Pouvoir correctement spécifier et interpréter un modèle à risques non proportionnels.
-
-

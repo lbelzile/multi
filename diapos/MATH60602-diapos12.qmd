@@ -31,7 +31,7 @@ include-in-header:
 
 L'analyse de regroupements cherche à créer une division de $n$ observations de $p$ variables en regroupements.
 
-1. méthodes basées sur les centroïdes et les médoïdes ($k$-moyennes, $k$-médoides)
+1. méthodes basées sur les centroïdes et les médoïdes ($K$-moyennes, $K$-médoides)
 2. mélanges de modèles
 3. méthodes basées sur la connectivité (regroupements hiérarchiques agglomératifs et divisifs)
 4. méthodes basées sur la densité
@@ -120,7 +120,7 @@ L'algorithme CLARA, décrit dans Kaufman & Rousseeuw (1990), réduit le coût de
 
 On répète $S$ fois les instructions suivantes: 
 
--  Tirer un sous-échantillon aléatoire de taille $n_S$    
+-  Tirer un échantillon aléatoire de taille $n_S$    
     - typiquement $K \ll n_S < 1000$
 - Utiliser l'algorithme PAM sur ce sous-échantillon pour obtenir les médoïdes.
 - Assigner le reste des observations de l'échantillon au regroupement du médoïde le plus près.
@@ -153,15 +153,13 @@ kmedoide5 <- cluster::clara(
 
 \footnotesize 
 
-Même hyperparamètres que $K$-moyennes (dissemblance, nombre de regroupements, initialisation et séparation).
-
-Comme les $K$-moyennes, on fera plusieurs essais pour trouver de bonnes valeurs de départ. On peut tracer le profil des silhouettes.
+Même hyperparamètres que $K$-moyennes (dissemblance, nombre de regroupements, initialisation). On fera plusieurs essais pour trouver de bonnes valeurs de départ. 
 
 ```{r}
 #| label: fig-clarasilhouette
 #| eval: true
 #| echo: FALSE
-#| fig-cap: "Silhouettes pour les données de dons multiples avec l'algorithme CLARA pour $K=5$ regroupements."
+#| fig-cap: "Silhouettes avec l'algorithme CLARA pour $K=5$ regroupements."
 factoextra::fviz_silhouette(kmedoide5,
                                  print.summary = FALSE) + 
   labs(subtitle = "Largeur moyenne des silhouettes: 0.28",
@@ -232,11 +230,13 @@ En paramétrisant ces dernière, on peut réduire le nombre de paramètres à es
 
 La matrice de covariance dans `mclust` est paramétrisée en fonction de 
 
-- $\lambda$, qui contrôle le volume, 
-- une matrice diagonale $\mathbf{A}$ qui contrôle les variances de chaque observation et 
-- $\mathbf{D}$ une matrice orthogonale qui permet de créer de la corrélation entre observations.
+- **volume** $\lambda$ 
+- **forme**: une matrice diagonale $\mathbf{A}$ qui contrôle les variances de chaque observation (sphérique ou ellipsoïdale)
+- **orientation**: $\mathbf{D}$ une matrice orthogonale qui permet de créer de la corrélation entre observations.
 
 Un index $k$ spécifie que cette composante varie d'un regroupement à l'autre.
+
+La convention dans `mclust` est d'utiliser trois lettres (pour volume, forme et orientation) avec `I` (pas applicable), `E` (si identique ou `V` (variable).
 
 # Paramétrisation des variables
 
@@ -270,7 +270,7 @@ mmg <- Mclust(data = donsmult_std,
 summary(mmg)
 ```
 
-On peut obtenir les étiquettes (avec `0` pour le bruit) avec `mmg$classification`.
+On peut obtenir les étiquettes (avec `0` pour aberrances) avec `mmg$classification`.
 
 
 
@@ -315,7 +315,7 @@ plot(mmg, what = "BIC")
 #| message: false
 #| echo: false
 #| label: fig-mclustbic
-#| fig-cap: "Valeur du négatif du BIC pour les mélanges de modèles gaussiens selon le nombre de regroupements et la structure de covariance."
+#| fig-cap: "Valeur du négatif du BIC pour les mélanges de modèles gaussiens selon le nombre de regroupements et la structure de covariance. La valeur maximum est préférable."
 factoextra::fviz_mclust(mmg, what = "BIC") + 
   labs(x = "nombre de composantes",
        y = "",
@@ -346,8 +346,8 @@ Le logiciel n'arrive pas à estimer certains modèles complexes quand le nombre 
 # Réduction de la dimension
 reduc_dim_mmg <- mclust::MclustDR(mmg)
 par(mfrow = c(1,2)) # graphiques côte-à-côte
-try(plot(reduc_dim_mmg, what = "contour"), silent = TRUE)
 plot(reduc_dim_mmg, what = "scatterplot")
+try(plot(reduc_dim_mmg, what = "contour"), silent = TRUE)
 ```
 
 
@@ -358,7 +358,7 @@ plot(reduc_dim_mmg, what = "scatterplot")
 - ($+$) l'algorithme EM garantie la convergence à un optimum local (comme pour les $K$-moyennes)
 - ($+$) on obtient une assignation probabiliste plutôt que rigide
 - ($-$) le coût de calcul est plus élevé que les $K$-moyennes 
-- ($-$) le nombre de paramètre des matrices de covariance augmente rapidement avec la dimension $p$.
+- ($-$) le nombre de paramètres des matrices de covariance augmente rapidement avec la dimension $p$.
 
 
 #  Regroupements hiérarchiques
@@ -520,6 +520,7 @@ ddata <- dendro_data(dhc, type = "rectangle")
 p <- ggplot(segment(ddata)) + 
   geom_segment(aes(x = x, y = y, xend = xend, yend = yend)) + 
   coord_flip() + 
+  labs(x = "", y = "") +
   scale_y_reverse(expand = c(0.2, 0)) +
   theme_minimal()
 p
@@ -528,7 +529,7 @@ p
 
 # Critères pour Ward
 
-On peut choisir $K$ à partir du pourcentage de variance expliquée, $R^2$ en calculant $$R^2_{(M)} = 1-\mathrm{SCD}_{(M)}/\mathrm{SCD}_{(1)},$$ où $\mathrm{SCD}_{(1)}$ est l'homogénéité globale avec un seul groupe.
+Comme pour les $K$-moyennes, on peut choisir $K$ à partir du pourcentage de variance expliquée, $R^2$ en calculant $$R^2_{(M)} = 1-\mathrm{SCD}_{(M)}/\mathrm{SCD}_{(1)},$$ où $\mathrm{SCD}_{(1)}$ est l'homogénéité globale avec un seul groupe.
 
 Le R-carré semi-partiel mesure la perte d'homogénéité d'une étape à l'autre, renormalisée par 
 $$R^2_{\text{sp}(M)} =\frac{\mathrm{SCD}_{(M-1)} - \mathrm{SCD}_{(M)}}{\mathrm{SCD}_{(1)}}, \quad M=2, \ldots, n.$$
@@ -567,16 +568,18 @@ hecmulti::homogeneite(rhier = ward,
 
 - ($+$) la solution du regroupement hiérarchique est toujours la même (déterministe)
 - ($+$) les méthodes d'arborescence sont faciles à expliquer
+- ($+$) le nombre de groupes n'a pas à être spécifié apriori (une seule estimation)
 - ($-$) l'assignation d'une observation à un regroupement est finale
 - ($-$) les aberrances ne sont pas traitées et sont souvent assignées dans des regroupements à part
-- ($-$) le nombre de groupes n'a pas à être spécifié apriori (une seule estimation)
 - ($-$) le coût de calcul est prohibitif, avec une complexité quadratique de $\mathrm{O}(n^2)$ pour la méthode de liaison simple et autrement $\mathrm{O}(n^3)$ pour la plupart des autres fonctions de liaison.
+
+
 
 # Méthodes basées sur la densité
 
 L'algorithme DBSCAN (*density-based spatial clustering of applications with noise*) est une méthode de partitionnement basée sur la densité des points. 
 
-L'idée de base de l'algorithme est de tracer une boule de rayon $\epsilon$ autour de chaque observation et de voir si elle inclut d'autres observations. 
+L'idée de base de l'algorithme est de tracer une boule de rayon $\epsilon$ autour de chaque observation et de voir si la sphère inclut $M$ observations. 
 
 # Mécanisme d'assignation 
 
@@ -587,38 +590,11 @@ L'algorithme classe les observations en trois catégories:
 - Un point isolé est une observation qui n'est pas rattachée à aucun regroupement. 
 
 
-# Algorithme DBSCAN
-
-L'algorithme répète les étapes suivantes jusqu'à ce que chaque observation ait été visitée.
-
-1. Choisir un point aléatoirement parmi ceux qui n'ont pas été visités.
-2. Si le point n'est pas étiqueté, calculer le nombre de points voisins qui se trouvent dans un rayon $\epsilon$: s'il y a moins de $M$ observations, provisoirement étiqueter l'observation comme point isolé, sinon comme point central.
-3. Si l'observation est un point central avec $M-1$ voisins ou plus, créer un regroupement.
-4. Étiqueter chaque point à distance $\epsilon$ créé et l'ajouter au regroupement, ainsi que tout point à distance $\epsilon$ de ces voisins.
-
-[Ce site web](https://www.naftaliharris.com/blog/visualizing-dbscan-clustering/) offre une visualisation interactive des différentes étapes de  l'algorithme et de comparer la performance de DBSCAN selon le type de regroupements.
-
-# Hyperparamètres
-
-- le rayon $\epsilon$ et 
-- le  nombre minimal de points pour former un regroupement, $M$
-
-
-
-<!--
-Avec une mesure de dissemblance, on peut créer une matrice qui pour chaque paire de points indique si l'observation est à distance au plus $\epsilon$: cela permet de créer un graphe où chaque observation est un noeud et où il y a une arête entre deux noeuds si la distance entre les deux observations est inférieure à $\epsilon$.
--->
-
-
-Hyperparamètres $M$ et $\epsilon$ corrélés: si on augmente le nombre minimal de point $M$ par regroupement, il faudra également augmenter le rayon $\epsilon$ pour éviter d'avoir un nombre trop élevé de points isolés et d'aberrances.
-
-
-
 # Classification avec DBSCAN
 
 ```{r}
 #| label: fig-dbscan1
-#| fig-cap: "Illustration de la classification des points avec DBSCAN: toutes les observations sont assignées à un regroupement, moins une aberrance."
+#| fig-cap: "Illustration de la classification des points avec DBSCAN (vert pour central, bleu pour frontière, rouge pour isolé): toutes les observations sont assignées à un regroupement, moins une aberrance."
 #| echo: false
 #| eval: true
 #| fig-width: 6
@@ -653,6 +629,33 @@ g1
 ```
 
 
+# Algorithme DBSCAN
+
+L'algorithme répète les étapes suivantes jusqu'à ce que chaque observation ait été visitée.
+
+1. Choisir un point aléatoirement parmi ceux qui n'ont pas été visités.
+2. Si le point n'est pas étiqueté, calculer le nombre de points voisins qui se trouvent dans un rayon $\epsilon$: s'il y a moins de $M$ observations, provisoirement étiqueter l'observation comme point isolé, sinon comme point central.
+3. Si l'observation est un point central avec $M-1$ voisins ou plus, créer un regroupement.
+4. Étiqueter chaque point à distance $\epsilon$ créé et l'ajouter au regroupement, ainsi que tout point à distance $\epsilon$ de ces voisins.
+
+[Ce site web](https://www.naftaliharris.com/blog/visualizing-dbscan-clustering/) offre une visualisation interactive des différentes étapes de  l'algorithme et de comparer la performance de DBSCAN selon le type de regroupements.
+
+# Hyperparamètres
+
+- le rayon $\epsilon$ et 
+- le nombre minimal de points pour former un regroupement, $M$
+
+
+
+<!--
+Avec une mesure de dissemblance, on peut créer une matrice qui pour chaque paire de points indique si l'observation est à distance au plus $\epsilon$: cela permet de créer un graphe où chaque observation est un noeud et où il y a une arête entre deux noeuds si la distance entre les deux observations est inférieure à $\epsilon$.
+-->
+
+Les hyperparamètres $M$ et $\epsilon$ corrélés: si on augmente le nombre minimal de point $M$ par regroupement, il faudra également augmenter le rayon $\epsilon$ pour éviter d'avoir un nombre trop élevé de points isolés et d'aberrances.
+
+
+
+
 # Choix des hyperparamètres
 
 Avec $p$ variables explicatives, on recommande $M > p+1$.
@@ -670,7 +673,7 @@ La fonction `kNNdistplot` du paquet `dbscan` permet de tracer un graphique de la
 
 ```{r}
 #| label: fig-dbscan2
-#| fig-cap: "Graphique des distances entre chaque observation et son troisième plus proche voisin (gauche), en fonction du pourcentage d'observations à moins de cette distance et regroupements obtenus avec DBSCAN avec $M=10$ et $\\epsilon=1.1$ (droite)."
+#| fig-cap: "Graphique des distances entre chaque observation et son troisième plus proche voisin (gauche), en fonction du pourcentage d'observations à moins de cette distance et regroupements obtenus avec DBSCAN avec $M=4$ et $\\epsilon=1.1$ (droite)."
 #| echo: false
 #| eval: true
 set.seed(1234)
@@ -682,7 +685,7 @@ colnames(db) <- c("X1", "X2")
 DF <- tibble::as_tibble(db)
 knndist <- dbscan::kNNdist(
   DF[,1:2],
-  k = 9)
+  k = 4)
 g1 <- ggplot(data.frame(
    pourcentage = (1:length(knndist))/length(knndist),
    dist = sort(knndist)),
@@ -691,13 +694,13 @@ g1 <- ggplot(data.frame(
   geom_hline(yintercept = 1.1,
              linetype = 2, 
              alpha = 0.2) +
-  labs(subtitle = "Distance entre les trois plus proches voisins",
+  labs(subtitle = "Distance entre les quatre plus proches voisins",
        y = "",
        x = "pourcentage des observations") +
   scale_x_continuous(labels = scales::percent) +
   theme_classic()
 clust <- dbscan::dbscan(DF[,1:2],
-                minPts = 10, 
+                minPts = 4, 
                 eps = 1.1)
 g2 <- ggplot(
   data = data.frame(
@@ -712,7 +715,7 @@ g2 <- ggplot(
   labs(x = "variable 1",
        y = "variable 2") + 
   theme_classic() +
-  theme(legend.position = "bottom")
+  theme(legend.position = "top")
 g1 + g2
 ```
 
@@ -729,7 +732,41 @@ g1 + g2
 - ($+$) les hyperparamètres ont une interprétation physique
 - ($-$) mais leur choix n'est pas aisé
 - ($-$) DBSCAN ne permet pas de traiter le cas où la densité des regroupements change et risque de fusionner des regroupements s'il y a une série d'observations qui permet de relier deux regroupements.
-- ($-$) comme la plupart des algorithmes, le voisinage des points devient épars quand $p$ augmente en raison du fléau de la dimension.
+- ($-$) comme la plupart des algorithmes, le voisinage des points devient épars quand $p$ augmente en raison du fléau de la dimension. On peut considérer des méthodes de réduction de la dimension (par exemple, $t$-SNE) et appliquer l'algorithme sur ces dernières.
+
+
+```{r}
+#| eval: false
+#| echo: false
+proj <- Rtsne::Rtsne(X = donsmult_std,
+  pca_scale = TRUE,
+  theta = 0.5,
+  check_duplicates = FALSE
+)
+pc <- princomp(donsmult_std)
+# Regroupements avec genie
+gc <- genieclust::gclust(d = dm, gini = 0.1)
+# Graphique de l'arborescence
+plot(gc)
+# Couper à cinq regroupements
+clust <- cutree(gc, 5)
+# Réduction de la dimension et visualisation 2D
+par(mfrow = c(1,2), mar = c(4,4,1,1))
+plot(proj$Y, col = clust)
+pairs(pc$scores[,1:2], col = clust)
+# Statistiques descriptives par groupe
+tapply(donsmult, clust, colMeans)
+
+
+knndist <- dbscan::kNNdist(
+  proj$Y,
+  k = 9)
+
+clust <- dbscan::dbscan(
+  proj$Y, 
+  eps = 0.5, 
+  minPts = 20)
+```
 
 
 

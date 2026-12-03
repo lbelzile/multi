@@ -25,6 +25,7 @@ title: "Réduction de la dimension"
 ## Exercices
 
 - {{< fa file >}} [Exercices 5](/exercices/05-exercice.html)
+- {{< fa file >}} [Code pour l'exercice avec `avarice`](/code/MATH60602-10-activite.R)
 
 ## Objectifs d'apprentissage
 
