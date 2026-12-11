@@ -1,0 +1,27 @@
+\frametitle{Formulation dans \textbf {R}}
+\protect\phantomsection\label{formulation-dans-r}
+Pour les données agrégées, on doit spécifier comme variable réponse
+(l'argument de gauche avant le \texttt{\textasciitilde{}} dans la
+formule) une matrice avec deux colonnes, contenant
+
+\begin{itemize}
+\tightlist
+\item
+  les \(y\) succès
+\item
+  les \(m-y\) échecs.
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[numbers=left,,]
+\NormalTok{formatvente\_agg }\OtherTok{\textless{}{-}}\NormalTok{ formatvente }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  dplyr}\SpecialCharTok{::}\FunctionTok{group\_by}\NormalTok{(format) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  dplyr}\SpecialCharTok{::}\FunctionTok{summarise}\NormalTok{(}\AttributeTok{succes =} \FunctionTok{sum}\NormalTok{(achat),}
+                   \AttributeTok{echec =} \FunctionTok{sum}\NormalTok{(}\DecValTok{1}\SpecialCharTok{{-}}\NormalTok{achat))}
+\NormalTok{modele1 }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(}
+  \FunctionTok{cbind}\NormalTok{(succes, echec) }\SpecialCharTok{\textasciitilde{}}\NormalTok{ format, }
+  \AttributeTok{family =}\NormalTok{ binomial,}
+  \AttributeTok{data =}\NormalTok{ formatvente\_agg)}
+\FunctionTok{anova}\NormalTok{(modele1)}
+\end{Highlighting}
+\end{Shaded}

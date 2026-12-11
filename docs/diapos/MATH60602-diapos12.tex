@@ -187,19 +187,19 @@
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \AtBeginDocument{%
 \ifdefined\contentsname
-  \renewcommand*\contentsname{Table of contents}
+  \renewcommand*\contentsname{Table des matières}
 \else
-  \newcommand\contentsname{Table of contents}
+  \newcommand\contentsname{Table des matières}
 \fi
 \ifdefined\listfigurename
-  \renewcommand*\listfigurename{List of Figures}
+  \renewcommand*\listfigurename{Liste des figures}
 \else
-  \newcommand\listfigurename{List of Figures}
+  \newcommand\listfigurename{Liste des figures}
 \fi
 \ifdefined\listtablename
-  \renewcommand*\listtablename{List of Tables}
+  \renewcommand*\listtablename{Liste des tableaux}
 \else
-  \newcommand\listtablename{List of Tables}
+  \newcommand\listtablename{Liste des tableaux}
 \fi
 \ifdefined\figurename
   \renewcommand*\figurename{Figure}
@@ -207,16 +207,16 @@
   \newcommand\figurename{Figure}
 \fi
 \ifdefined\tablename
-  \renewcommand*\tablename{Table}
+  \renewcommand*\tablename{Tableau}
 \else
-  \newcommand\tablename{Table}
+  \newcommand\tablename{Tableau}
 \fi
 }
 \@ifpackageloaded{float}{}{\usepackage{float}}
 \floatstyle{ruled}
 \@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
-\floatname{codelisting}{Listing}
-\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\floatname{codelisting}{Énumération}
+\newcommand*\listoflistings{\listof{codelisting}{Liste des énumérations}}
 \makeatother
 \makeatletter
 \makeatother
@@ -228,6 +228,10 @@
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
 \hypersetup{
   pdftitle={Analyse de regroupements},
   pdfauthor={Léo Belzile},
@@ -409,7 +413,7 @@ dimension \(p\), soit \(f_k(\boldsymbol{X}_i;\boldsymbol{\theta}_k)\) si
 
 Généralement, on choisit une loi normale multidimensionnelle pour le
 \(k\)e groupe \(G\), \begin{align*}
-\boldsymbol{X} \mid G=k \sim \mathsf{No}_p(\boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k)
+\boldsymbol{X} \mid G=k \sim \mathsf{normal}_p(\boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k)
 \end{align*}
 
 La probabilité qu'une observation soit tirée du groupe \(G=k\) est
@@ -761,11 +765,14 @@ On peut représenter le modèle à l'aide d'un arbre, où les feuilles
 indiquent les regroupements à chaque étape jusqu'à la racine à la
 dernière étape (\textbf{dendrogramme}).
 
-La distance entre chaque embranchement est déterminée par notre critère:
-cela nous permet de sélectionner un nombre de regroupements \(K\) après
-inspection visuelle du dendrogramme.
+La distance entre chaque embranchement indique la distance entre les
+deux regroupements fusionnés (ou la différence d'homogénéité
+\(\mathrm{SCD}_{(M-1)} - \mathrm{SCD}_{(M)}\) pour Ward): cela nous
+permet de sélectionner un nombre de regroupements \(K\) après inspection
+visuelle du dendrogramme.
 
-On élague l'arbre à la hauteur voulue.
+On élague l'arbre à la hauteur voulue, idéalement lorsque la distance
+entre les branches devient négligeable.
 \end{frame}
 
 \begin{frame}{Dendrogramme}
@@ -779,8 +786,8 @@ On élague l'arbre à la hauteur voulue.
 }
 
 \caption{\label{fig-dendrogramme}Dendrogramme pour l'exemple de
-regroupement hiérarchique avec la méthode de Ward et 100 premières
-observations.}
+regroupement hiérarchique avec la méthode de Ward sur les 1000 premières
+observations. Élaguer à six groupes serait raisonnable.}
 
 \end{figure}%
 \end{frame}

@@ -179,19 +179,19 @@
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \AtBeginDocument{%
 \ifdefined\contentsname
-  \renewcommand*\contentsname{Table of contents}
+  \renewcommand*\contentsname{Table des matières}
 \else
-  \newcommand\contentsname{Table of contents}
+  \newcommand\contentsname{Table des matières}
 \fi
 \ifdefined\listfigurename
-  \renewcommand*\listfigurename{List of Figures}
+  \renewcommand*\listfigurename{Liste des figures}
 \else
-  \newcommand\listfigurename{List of Figures}
+  \newcommand\listfigurename{Liste des figures}
 \fi
 \ifdefined\listtablename
-  \renewcommand*\listtablename{List of Tables}
+  \renewcommand*\listtablename{Liste des tableaux}
 \else
-  \newcommand\listtablename{List of Tables}
+  \newcommand\listtablename{Liste des tableaux}
 \fi
 \ifdefined\figurename
   \renewcommand*\figurename{Figure}
@@ -199,16 +199,16 @@
   \newcommand\figurename{Figure}
 \fi
 \ifdefined\tablename
-  \renewcommand*\tablename{Table}
+  \renewcommand*\tablename{Tableau}
 \else
-  \newcommand\tablename{Table}
+  \newcommand\tablename{Tableau}
 \fi
 }
 \@ifpackageloaded{float}{}{\usepackage{float}}
 \floatstyle{ruled}
 \@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
-\floatname{codelisting}{Listing}
-\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\floatname{codelisting}{Énumération}
+\newcommand*\listoflistings{\listof{codelisting}{Liste des énumérations}}
 \makeatother
 \makeatletter
 \makeatother
@@ -220,6 +220,10 @@
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
 \hypersetup{
   pdftitle={Régression logistique},
   pdfauthor={Léo Belzile},
@@ -479,14 +483,20 @@ multipliée par \(\exp(\beta_k)\).
 \small
 
 Une étude de \href{doi:10.1287/mksc.2022.1364}{Duke et Amir (2023)} dans
-\emph{Marketing Science} considère l'utilisation d'un format de vente -
-\texttt{intégré} (choisir directement d'acheter et la quantité en une
-seule étape, versus - \texttt{séquentiel}, le standard actuel
-(séquentiel), qui revient à choisir d'acheter (oui ou non), puis
-sélectionner la quantité.
+\emph{Marketing Science} considère l'utilisation d'un format de vente
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{intégré} (choisir directement d'acheter et la quantité en une
+  seule étape, versus
+\item
+  \texttt{séquentiel}, le standard actuel (séquentiel), qui revient à
+  choisir d'acheter (oui ou non), puis sélectionner la quantité.
+\end{itemize}
 
 \begin{center}
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/DukeAmir.png}
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{figures/DukeAmir.png}
 \end{center}
 
 \normalsize
@@ -1036,8 +1046,6 @@ indication de quasi-séparation de variables.
 Avec des variables standardisées, un coefficient \(|\beta_j| > 10\) est
 suspect.
 
-{
-
 \begin{longtable}[]{@{}lrr@{}}
 
 \caption{\label{tbl-quasisep}Modèle logistique pour \texttt{achat} en
@@ -1056,7 +1064,6 @@ quantite & \(49.7\) & \(20687.2\) \\
 
 \end{longtable}
 
-}
 \end{frame}
 
 \begin{frame}{Causes de la quasi-séparation de variables}

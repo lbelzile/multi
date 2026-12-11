@@ -1,0 +1,20 @@
+\frametitle{Choix des hyperparamètres}
+\protect\phantomsection\label{choix-des-hyperparamuxe8tres}
+Avec \(p\) variables explicatives, on recommande \(M > p+1\).
+
+Pour \(\varepsilon\), considérer les \(M\) plus proches voisins.
+
+La fonction \texttt{kNNdistplot} du paquet \texttt{dbscan} permet de
+tracer un graphique de la distance moyenne des \(k\) plus proches
+voisins pour chaque observation:
+
+\begin{itemize}
+\tightlist
+\item
+  en prenant \(k=M-1\), calculer la distance entre le \(k\) plus proche
+  voisin de chaque observation.
+\item
+  ordonner ces distances.
+\item
+  choisir \(\epsilon\) selon coude
+\end{itemize}

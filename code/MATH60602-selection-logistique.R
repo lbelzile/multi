@@ -1,12 +1,21 @@
 library(hecmulti)
 library(dplyr)
-data(dbm, package = "hecmulti")
 ## Code pour la sélection de variables
 set.seed(60602)
 # Diviser les bases de données
 # en échantillons d'apprentissage
 # et de validation
 data(dbm, package = "hecmulti")
+# On débute par la conversion de variables binaires en facteurs (x1 et x5)
+# et on change les étiquettes pour éviter d'avoir des noms illogiques pour
+# les interactions, par exemple x23 pour x2 niveau 3.
+dbm <- dbm |>
+  dplyr::mutate(
+    x1 = factor(x1, labels = LETTERS[1:2]),
+    x3 = factor(x3, labels = LETTERS[1:3]),
+    x4 = factor(x4, labels = LETTERS[1:5]),
+    x5 = factor(x5, labels = LETTERS[1:2])
+  )
 valid <- dbm[dbm$test == 1, ] |>
   dplyr::select(!c(ymontant, test))
 appr <- dbm[dbm$test == 0, ] |>
@@ -152,11 +161,16 @@ exgen_pred <-
 exgen_perfo <-
   -10 * sum(exgen_pred) + sum(valid_ymontant[exgen_pred], na.rm = TRUE)
 
-# Calcul avec LASSO
-
+## Calcul avec LASSO
+# On doit créer manuellement la matrice du modèle
+# comme on a une pénalité, on peut ajuster le modèle
+# avec tous les niveaux sans problème de surajustement
+# Cela permet d'avoir un modèle invariant au choix de la
+# catégorie de référence
 formule <-
   formula(
-    ~ (x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10)^2 +
+    ~ 0 + # retirer l'ordonnée à l'origine
+      (x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10)^2 +
       I(x2^2) +
       I(x6^2) +
       I(x7^2) +
@@ -165,26 +179,32 @@ formule <-
       I(x10^2)
   )
 
-xmat_train_lm <- model.matrix(
+xmat_train_log <- Matrix::sparse.model.matrix(
   formule,
-  data = dbm |>
-    dplyr::filter(test == 0, !is.na(ymontant))
-)[, -1]
+  contrasts.arg = lapply(
+    dbm[, sapply(data.frame(dbm), is.factor)],
+    contrasts,
+    contrasts = FALSE
+  ),
+  data = dbm[dbm$test == 0, ]
+)
+dim(xmat_train_log)
+xmat_train_lm <- xmat_train_log[!is.na(dbm$ymontant[1:1000]), ]
+dim(xmat_train_lm)
+# On a 162 variables explicatives, plusieurs collinéaires
 y_train_lm <- with(dbm, na.omit(ymontant[test == 0]))
-
-xmat_train_log <- model.matrix(
-  formule,
-  data = dbm |>
-    dplyr::filter(test == 0)
-)[, -1]
 y_train_log <- with(dbm, yachat[test == 0])
 
 
-xmat_test <- model.matrix(
+xmat_test <- Matrix::sparse.model.matrix(
   formule,
-  data = dbm |>
-    dplyr::filter(test == 1)
-)[, -1]
+  contrasts.arg = lapply(
+    dbm[, sapply(data.frame(dbm), is.factor)],
+    contrasts,
+    contrasts = FALSE
+  ),
+  data = dbm[dbm$test == 1, ]
+)
 # Créer une grille de pénalités
 lambda_seq <- seq(from = 0.01, to = 5, by = 0.01)
 cv_lasso_lm <- glmnet::cv.glmnet(
@@ -238,15 +258,14 @@ decision <- probs_lasso * pred_ymontant_lasso > 10
 # Calcul du profit (revenus moins coûts)
 lasso_perfo <- sum(dbm$ymontant[dbm$test == 1] * decision, na.rm = TRUE) -
   10 * sum(decision)
-
+print(lasso_perfo)
 
 classif <- rbind(
   c(table(base_pred, valid$yachat)),
   c(table(complet_pred, valid$yachat)),
   c(table(seqAIC_pred, valid$yachat)),
   c(table(seqBIC_pred, valid$yachat)),
-  c(table(exgen_pred, valid$yachat)),
-  c(table(lasso_pred, valid$yachat))
+  c(table(exgen_pred, valid$yachat))
 )
 colnames(classif) <- c("VN", "FN", "FP", "VP")
 sensibilite <- c(1, classif[, "VP"] / (classif[, "VP"] + classif[, "FN"]))
@@ -256,15 +275,14 @@ tauxbonneclassif <- c(
 )
 
 datf <- data.frame(
-  modele = paste0("(", letters[1:7], ")"),
+  modele = paste0("(", letters[1:6], ")"),
   ncoef = c(
     NA,
     length(coef(base)),
     length(coef(complet)),
     length(coef(seqAIC)),
     length(coef(seqBIC)),
-    length(coef(exgen_modele)),
-    lasso$df + 1L
+    length(coef(exgen_modele))
   ) -
     1L, # retirer l'ordonnée à l'origine
   pcoupe = c(
@@ -273,8 +291,7 @@ datf <- data.frame(
     complet_coupe$optim,
     seqAIC_coupe$optim,
     seqBIC_coupe$optim,
-    exgen_coupe$optim,
-    NA
+    exgen_coupe$optim
   ),
   classif = tauxbonneclassif,
   sensibilite = sensibilite,
@@ -284,8 +301,7 @@ datf <- data.frame(
     complet_perfo,
     seqAIC_perfo,
     seqBIC_perfo,
-    exgen_perfo,
-    lasso_perfo
+    exgen_perfo
   )
 )
 # Imprimer le tableau
@@ -303,6 +319,6 @@ knitr::kable(
   booktabs = TRUE,
   longtable = FALSE,
   align = paste0(c("l", rep("r", 5)), collapse = ""),
-  round = c(0, 0, 2, 2, 3, 0),
+  round = c(0, 0, 2, 2, 3),
   escape = FALSE
 )

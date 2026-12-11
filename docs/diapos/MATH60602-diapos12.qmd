@@ -196,7 +196,7 @@ On suppose qu'on a $K$ groupes, chacun caractérisé par une densité de dimensi
 
 Généralement, on choisit une loi normale multidimensionnelle pour le $k$e groupe $G$,
 \begin{align*}
-\boldsymbol{X} \mid G=k \sim \mathsf{No}_p(\boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k)
+\boldsymbol{X} \mid G=k \sim \mathsf{normal}_p(\boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k)
 \end{align*}
 
 La probabilité qu'une observation soit tirée du groupe $G=k$ est $\pi_k$.
@@ -500,9 +500,9 @@ Si les regroupements sont fortement inéquitables, la fusion survient entre les 
 
 On peut représenter le modèle à l'aide d'un arbre, où les feuilles indiquent les regroupements à chaque étape jusqu'à la racine à la dernière étape (**dendrogramme**). 
 
-La distance entre chaque embranchement est déterminée par notre critère: cela nous permet de sélectionner un nombre de regroupements $K$ après inspection visuelle du dendrogramme.
+La distance entre chaque embranchement indique la distance entre les deux regroupements fusionnés (ou la différence d'homogénéité $\mathrm{SCD}_{(M-1)} - \mathrm{SCD}_{(M)}$ pour Ward): cela nous permet de sélectionner un nombre de regroupements $K$ après inspection visuelle du dendrogramme.
 
-On élague l'arbre à la hauteur voulue.
+On élague l'arbre à la hauteur voulue, idéalement lorsque la distance entre les branches devient négligeable.
 
 # Dendrogramme
 
@@ -510,7 +510,7 @@ On élague l'arbre à la hauteur voulue.
 #| eval: true
 #| echo: false
 #| label: fig-dendrogramme
-#| fig-cap: "Dendrogramme pour l'exemple de regroupement hiérarchique avec la méthode de Ward et 100 premières observations."
+#| fig-cap: "Dendrogramme pour l'exemple de regroupement hiérarchique avec la méthode de Ward sur les 1000 premières observations. Élaguer à six groupes serait raisonnable."
 library(ggdendro)
 model <- hclust(dist(donsmult_std[1:1000,]),
                 method = "ward.D2")
@@ -526,6 +526,7 @@ p <- ggplot(segment(ddata)) +
 p
 
 ```
+
 
 # Critères pour Ward
 

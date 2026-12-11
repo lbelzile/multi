@@ -424,13 +424,14 @@ On dispose de 500 observations sur les variables suivantes dans la base de donn�
 
 \small 
 Une étude de [Duke et Amir (2023)](doi:10.1287/mksc.2022.1364) dans *Marketing Science* considère l'utilisation d'un format de vente 
+
 - `intégré` (choisir directement d'acheter et la quantité en une seule étape, versus 
 - `séquentiel`, le standard actuel (séquentiel), qui revient à choisir d'acheter (oui ou non), puis sélectionner la quantité.
 
 ```{r}
 #| echo: false
 #| eval: true
-#| out.width: '100%'
+#| out.width: '80%'
 #| fig-align: 'center'
 knitr::include_graphics("figures/DukeAmir.png")
 ```

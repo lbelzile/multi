@@ -2,7 +2,7 @@
 title: "Sélection de modèle - régression logistique"
 cache: true
 message: false
-warnings: false
+warning: false
 ---
 
 
@@ -24,11 +24,18 @@ en échantillons d'apprentissage et de validation et définit la formule du mod�
 ```{r}
 library(hecmulti)
 library(dplyr, warn.conflicts = FALSE)
-data(dbm, package = "hecmulti")
 ## Code pour la sélection de variables
 set.seed(60602)
-# 
-data(dbm, package = "hecmulti")
+# On débute par la conversion de variables binaires en facteurs (x1 et x5)
+# et on change les étiquettes pour éviter d'avoir des noms illogiques pour
+# les interactions, par exemple x23 pour x2 niveau 3.
+dbm <- dbm |>
+  dplyr::mutate(
+    x1 = factor(x1, labels = LETTERS[1:2]),
+    x3 = factor(x3, labels = LETTERS[1:3]),
+    x4 = factor(x4, labels = LETTERS[1:5]),
+    x5 = factor(x5, labels = LETTERS[1:2])
+  )
 valid <- dbm[dbm$test == 1, ] |>
   dplyr::select(!c(ymontant, test))
 appr <- dbm[dbm$test == 0, ] |>
@@ -186,13 +193,14 @@ exgen_perfo <-
 
 Pour le LASSO, la fonction `hecmulti::select_pcoupe` n'est pas adaptée. On démontre plutôt comment calculer le profit avec les prédictions individuelles des montants d'achats, pondérés par la probabilité d'achat suite à l'envoi d'un échantillon par publipostage.
 
+Contrairement aux autres fonctions, on veut éviter ici d'avoir des résultats différents selon la catégorie de référence. Comme on travaille avec une pénalité, on peut ajouter un indicateur binaire pour chaque niveau de chaque variable catégorielle (et interaction). Cela nécessite un peu de travail de manipulation.
 
 ```{r}
 # Calcul avec LASSO
-
 formule <-
   formula(
-    ~ (x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10)^2 +
+    ~ 0 + # retirer l'ordonnée à l'origine
+      (x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10)^2 +
       I(x2^2) +
       I(x6^2) +
       I(x7^2) +
@@ -200,27 +208,33 @@ formule <-
       I(x9^2) +
       I(x10^2)
   )
-
-xmat_train_lm <- model.matrix(
+# On crée la matrice du modèle (avec structure éparse, pour réduire le stockage)
+xmat_train_log <- Matrix::sparse.model.matrix(
   formule,
-  data = dbm |>
-    dplyr::filter(test == 0, !is.na(ymontant))
-)[, -1]
+  contrasts.arg = lapply(
+    dbm[, sapply(data.frame(dbm), is.factor)],
+    contrasts,
+    contrasts = FALSE
+  ),
+  data = dbm[dbm$test == 0, ]
+)
+dim(xmat_train_log)
+xmat_train_lm <- xmat_train_log[!is.na(dbm$ymontant[1:1000]), ]
+dim(xmat_train_lm)
+# On a 162 variables explicatives, plusieurs collinéaires
 y_train_lm <- with(dbm, na.omit(ymontant[test == 0]))
-
-xmat_train_log <- model.matrix(
-  formule,
-  data = dbm |>
-    dplyr::filter(test == 0)
-)[, -1]
 y_train_log <- with(dbm, yachat[test == 0])
 
 
-xmat_test <- model.matrix(
+xmat_test <- Matrix::sparse.model.matrix(
   formule,
-  data = dbm |>
-    dplyr::filter(test == 1)
-)[, -1]
+  contrasts.arg = lapply(
+    dbm[, sapply(data.frame(dbm), is.factor)],
+    contrasts,
+    contrasts = FALSE
+  ),
+  data = dbm[dbm$test == 1, ]
+)
 # Créer une grille de pénalités
 lambda_seq <- seq(from = 0.01, to = 5, by = 0.01)
 cv_lasso_lm <- glmnet::cv.glmnet(
